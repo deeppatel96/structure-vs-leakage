@@ -141,6 +141,43 @@ train and test samples."
 Their model info sheets are worth a look for your final report's limitations
 section.
 
+### The same problem in regulatory genomics
+
+These three are why the argument generalises: the non-coding half of functional
+genomics hit leakage earlier and already treats chromosome-holdout as standard.
+None is in `papers/` (no PDFs redistributed), so follow the links.
+
+**Tahir, M., Khan, S. S., Davie, J., Yamanaka, S. & Ashraf, A.** LOCO-EPI:
+Leave-one-chromosome-out as a benchmarking paradigm for deep learning based
+prediction of enhancer-promoter interactions.
+[arXiv:2504.00306](https://arxiv.org/abs/2504.00306)
+
+Enhancer-promoter models that score well under random splits "drop drastically"
+under leave-one-chromosome-out. This is the same shape as your 0.291
+random-contiguous gap in a completely different data modality, which is the
+strongest evidence that you found a property of the evaluation rather than a
+quirk of DMS.
+
+**Rafi, A. M., Kiyota, B., Yachie, N. & de Boer, C. G.** Detecting and avoiding
+homology-based data leakage in genome-trained sequence models (hashFrag).
+[10.1101/2025.01.22.634321](https://doi.org/10.1101/2025.01.22.634321)
+
+The direct methodological cousin of your Smith-Waterman homology grouping: BLAST
+for candidate similar pairs, filter on a threshold, build homology-aware splits.
+Worth noting in the report that they use BLAST because pairwise alignment does
+not scale -- your 76-protein set is small enough that it does.
+
+**Schreiber, J., Singh, R., Bilmes, J. & Noble, W. S.** A pitfall for machine
+learning methods aiming to predict across cell types. *Genome Biology* 21, 282
+(2020). [10.1186/s13059-020-02177-y](https://doi.org/10.1186/s13059-020-02177-y)
+
+The closest match of all, mechanically. They find models "falsely appear to
+perform well by effectively memorizing the average activity associated with each
+locus." Substitute "residue position" for "locus" and that is exactly
+same-position leakage. Cited twice in the report for this reason.
+
+---
+
 **Bushuiev, A. et al.** Revealing data leakage in protein interaction
 benchmarks. *ICLR 2024 workshop*.
 [arXiv:2404.10457](https://arxiv.org/abs/2404.10457) →

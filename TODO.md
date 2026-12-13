@@ -106,22 +106,30 @@ toward one assay type in a way the benchmark's own convention avoids.
 
 ## Final report
 
-Limit is 2N+3 = **5 pages** for a solo project, references excluded. Current
-draft `report/report.pdf` is 6 pages and still has interim-era numbers.
+Limit is 2N+3 = **5 pages** for a solo project, references excluded. As of
+2026-12-13 the draft is 5 body pages + 1 page of references, with Phase I
+numbers throughout.
 
-- [ ] Replace the GAT section with the 95-assay results: ESM-2 + graph
-      **0.409**, no edges **0.402**, ridge **0.383**. The model now beats its
-      own baseline, so the interim's "I cannot yet say" caveat comes out.
-- [ ] Note the compute asymmetry — 62 h with the graph against 12.7 h without,
-      for +0.007.
-- [ ] Add the leakage citations. The report asserts leakage inflates results
-      and demonstrates it, but cites nobody who argued it first. Use Kapoor &
-      Narayanan 2023 and Bushuiev et al. 2024, both in `docs/papers/`.
-- [ ] Cut to 5 pages.
-- [ ] **Public GitHub repo link.** Required, and the only red `\pending{}`
-      marker left in the draft.
+- [x] Replace the GAT section with the 95-assay results. Superseded by Phase I,
+      which is a bigger result than planned: the structure effect is $-0.002$
+      under random splits and $+0.030$ under contiguous. Tables 1 and 2 merged
+      into one showing ridge, both GAT arms and the structure delta across all
+      four regimes.
+- [x] Add the leakage citations: Kapoor & Narayanan, Bushuiev et al., plus the
+      three regulatory-genomics ones (Tahir/LOCO-EPI, Rafi/hashFrag, Schreiber).
+      Every bibliography entry is now actually cited in the text.
+- [x] Cut to 5 pages. Body ends on page 5, references on page 6, no overfull
+      boxes. Achieved by merging two tables, replacing the leakage figure with a
+      3-row table, and tightening prose — margins are 0.85in, which is as far as
+      they should go.
+- [x] **Public GitHub repo link.** https://github.com/deeppatel96/structure-vs-leakage
+      — in the report as a title footnote. No `\pending{}` markers left.
+- [ ] Note the compute asymmetry — 62 h with the graph against 12.7 h without
+      on LOGO; within-assay it was 37.4 h against 1.1 h. Not yet in the report.
 - [ ] Processed data to a Drive folder and link it.
-- [ ] Rewrite the prose in your own voice.
+- [ ] Rewrite the prose in your own voice. **Still the most important item** —
+      the course handout warns that AI-written prose is recognisable, and the
+      instructor says he can spot it.
 
 ## Video
 
@@ -156,8 +164,8 @@ Also in `NOTES.md` but not yet in `docs/README.md`:
 
 - [ ] Livesey & Marsh review of DMS and variant-effect predictors — covers the
       data-circularity problem, directly relevant to the leakage argument
-- [ ] Rafi et al., homology-based data leakage in genome-trained sequence
-      models (hashFrag) — the closest precedent for your split work
+- [x] Rafi et al., hashFrag — added to `docs/README.md` and cited in the report,
+      alongside LOCO-EPI and Schreiber et al.
 - [ ] One sentence in Methods acknowledging that pairwise Smith–Waterman is
       fine at 76 proteins but does not scale, and that CD-HIT or MMseqs2 is
       what you would use at scale
