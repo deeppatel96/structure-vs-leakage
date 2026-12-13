@@ -1,30 +1,113 @@
 # TODO
 
 Actionable work. Learning resources live in `NOTES.md`, the reading list in
-`docs/README.md`.
+`docs/README.md`. Completed work is in **Done** at the bottom, with enough
+detail to answer a question about it without re-deriving anything.
+
+Last reconciled against the repo: **2026-12-13**.
 
 ---
 
-## Analysis worth doing
+## What is actually left
 
-### Inter-assay agreement — quantifies the confound, gives you a ceiling
-Status: **analysis done in conversation 2026-12-01, not yet written up or saved
-as code.**
+Three things are graded and unfinished: the report prose, the video, and the
+Drive link. Everything else on this page is optional strengthening.
 
-Finding: two independent DMS assays of the *same protein* agree at median
-Spearman **0.610** when they measure the same kind of thing, and **0.478** when
-they measure different kinds. Worst cross-type cases: KCNE1 **0.054** over
-2,312 shared variants, HXK4 abundance vs activity **0.213** over 8,255. Based
-on 22 assay pairs across the 15 proteins that have more than one assay.
+### Blocking submission
 
-**Corrected 2026-12-01 — the ceiling framing does not hold.** I first claimed
-this set a ceiling on the model. Checking against the per-assay results kills
-that: broken down by assay type the model scores 0.478 activity, 0.396
+- [ ] **Rewrite the report prose in your own voice.** The single most important
+      item. The course handout warns that AI-generated scientific prose reads
+      badly and the instructor says he can spot it. The numbers and structure in
+      `report/report.tex` are correct and traceable — treat it as a scaffold,
+      not a draft. The header comment in the file says the same thing.
+- [ ] **Video.** 1 + 2N = **3 minutes**, so roughly 3 slides. Not Beamer, not
+      the report.
+  - [ ] Slide 1: the problem and the data
+  - [ ] Slide 2: the method
+  - [ ] Slide 3: the result — lead with the split-dependence, it is the finding
+  - [ ] Record. Introduce yourself at the start.
+- [ ] **Processed data to a Drive folder, and link it.** The repo deliberately
+      excludes `data/`, `derived/embeddings/` and `derived/graphs/` as bulk or
+      regenerable. Reviewers still need a path to them.
+
+### Report content still missing
+
+- [ ] **The inter-assay agreement finding.** Not in `report/report.tex` at all —
+      only a passing clause in Limitations about LOGO pooling assay types. The
+      numbers and the Livesey & Marsh precedent are in the reference block below
+      and already written up in the explainer. Needs a short subsection or a
+      Limitations paragraph, **citing Livesey & Marsh as having done it first**.
+- [ ] **Compute asymmetry.** 62 h with the graph against 12.7 h without on LOGO;
+      37.4 h against 1.1 h within-assay. A 30× cost for +0.03 is worth one
+      sentence, and it is the kind of thing a reviewer notices is missing.
+- [ ] **Smith–Waterman scaling caveat.** One sentence in Methods: pairwise
+      alignment is fine at 76 proteins but does not scale, and CD-HIT or MMseqs2
+      is what you would use beyond that. hashFrag uses BLAST for exactly this
+      reason, so it ties to a citation you already have.
+
+### Analysis that would strengthen it
+
+Ordered by value per hour.
+
+- [ ] **Vary the 8 Å contact cutoff.** Now the best experiment available, and
+      its status changed with Phase I. Mean degree 9.02 is sparser than SSEmb
+      and PreMode use, and "the graph was too sparse" is the strongest remaining
+      objection to the cross-protein null. Critically, you now have a regime —
+      contiguous — where the graph demonstrably pays, so a sweep can actually
+      register a difference. Under random splits it would have measured nothing.
+- [ ] **`scripts/11_assay_agreement.py`.** The inter-assay analysis exists only
+      in conversation and in the explainer. Make it reproducible, including the
+      binary-label breakdown below. Needed before the finding goes in the report.
+- [ ] **Seed replicates for the 95-assay runs.** Currently single-seed. The
+      ±0.008 spread justifying the claims comes from the 12-assay ablations. The
+      +0.030 deserves better support than that.
+- [ ] **Separate assay types in the cross-protein regime and re-run.** The
+      obvious reviewer question. Expect it to move the headline very little —
+      see the correction below — so do it to close the objection, not because it
+      will change the answer.
+- [ ] **Static figure for the inter-assay finding**: scatter of two assays on
+      one protein (HXK4 is clearest) plus the 22-pair strip plot. The strip plot
+      exists interactively in the explainer but there is no version for the PDF.
+- [ ] **Mutation propagation at full data volume**, on GPU with the course cloud
+      credits. The capped run is uninterpretable — the control also dropped
+      0.318 → 0.292, so the comparison measured data volume, not architecture.
+
+### Reading list gaps
+
+Both still flagged in `docs/README.md` under "Gaps worth filling":
+
+- [ ] **Assay-type comparability.** Something on how DMS assay types differ.
+      Your inter-assay numbers are your own evidence, but a citation would place
+      them.
+- [ ] **Neff/L.** Every result is stratified by `MSA_Neff_L_category` with no
+      reference for what effective sequence number measures.
+
+### Understanding (carried from NOTES.md)
+
+- [ ] Visualise the graph attention network — what the attention weights
+      actually land on for a real residue
+- [ ] Visualise model output for a new missense variant, end to end
+
+---
+
+## Reference: the inter-assay agreement finding
+
+Kept here because the report write-up above still needs these numbers.
+
+Two independent DMS assays of the *same protein* agree at median Spearman
+**0.610** when they measure the same kind of thing, and **0.478** when they
+measure different kinds. Worst cross-type cases: KCNE1 **0.054** over 2,312
+shared variants, HXK4 abundance vs activity **0.213** over 8,255. Based on 22
+assay pairs across the 15 proteins that have more than one assay.
+
+**Corrected 2026-12-01 — the ceiling framing does not hold.** The first version
+of this claimed it set a ceiling on the model. Checking against per-assay
+results kills that: by assay type the model scores 0.478 activity, 0.396
 expression, 0.393 organismal fitness, 0.337 binding. Expression and organismal
-fitness are the same to three decimals. Median spread between two assays of the
+fitness are identical to three decimals. Median spread between two assays of the
 same protein is only 0.088. If pooling incompatible types were broadly costing
-performance, expression assays would be visibly harder. They are not. Do not
-write the ceiling claim into the report.
+performance, expression assays would be visibly harder. They are not. **Do not
+write the ceiling claim into the report.**
 
 What survives is narrower and better:
 
@@ -34,25 +117,22 @@ What survives is narrower and better:
    is the same shape, 0.440 against 0.093. This is an ill-posed target, not
    model failure.
 2. **A benchmark-design criticism.** When two measurements of the same variants
-   agree at 0.054, "variant effect" is not one quantity, yet ProteinGym
-   averages Spearman across 95 such targets into one number. This is the same
-   species of argument as the leakage critique and belongs beside it.
+   agree at 0.054, "variant effect" is not one quantity, yet ProteinGym averages
+   Spearman across 95 such targets into one number. Same species of argument as
+   the leakage critique, and it belongs beside it.
 
-Expect stratifying by assay type to move the headline number very little. Do it
-to close the objection, not because it will change the answer.
+**Precedent: Livesey & Marsh 2023 did this first.** They report a median of 0.54
+between alternative assays of the same protein, above 0.9 for near-identical
+conditions and below 0.3 for differing ones. Your 0.610 and 0.478 straddle their
+median, so this is corroboration on a new dataset, not a new finding. It must be
+cited that way.
 
-**Precedent found 2026-12-01: Livesey & Marsh 2023 did this first.** They
-report a median of 0.54 between alternative assays of the same protein, above
-0.9 for near-identical conditions and below 0.3 for differing ones. Your 0.610
-and 0.478 straddle their median, so this is corroboration on a new dataset,
-not a new finding. It must be cited that way. See `docs/README.md`.
-
-**Follow-up checks run 2026-12-01, not yet saved as code.** Two questions came
-up about whether the low correlations are real or an artefact of the metric.
+**Follow-up checks, 2026-12-01.** Two questions about whether the low
+correlations are real or an artefact of the metric.
 
 *Are any pairs anti-correlated?* No. All 22 are positive, minimum +0.054.
-Opposition between assays is not what is happening, because ProteinGym already
-orients every assay so higher means fitter.
+Opposition between assays is not what is happening — ProteinGym already orients
+every assay so higher means fitter.
 
 *Is the abundance/function mismatch symmetric?* No, and the direction varies by
 protein. Using ProteinGym's own `DMS_score_bin`:
@@ -63,109 +143,62 @@ protein. Using ProteinGym's own `DMS_score_bin`:
 | HXK4  | 65.9% (base 50.2%) | 41.0% (base 31.2%) |
 | PTEN  | 36.7% (base 26.0%) | 70.8% (base 50.3%) |
 
-For KCNE1 and HXK4, losing the protein reliably kills function but most
-function loss happens at normal abundance — active-site mutations. PTEN runs
-the other way, because it is a destabilisation-driven gene. So abundance damage
-is roughly a subset of function damage, which drags correlation toward zero
-rather than negative.
+For KCNE1 and HXK4, losing the protein reliably kills function, but most
+function loss happens at normal abundance — active-site mutations. PTEN runs the
+other way, being destabilisation-driven. So abundance damage is roughly a subset
+of function damage, which drags correlation toward zero rather than negative.
 
-Note for the write-up: Spearman is computed on ranks and is therefore
-completely unaffected by z-scoring. The z-scoring exists for training, not
-evaluation. Say so explicitly, the two are easy to conflate.
-
-To do:
-- [ ] Write it as `scripts/11_assay_agreement.py` so it is reproducible,
-      including the binary-label breakdown above
-- [ ] Figure: scatter of two assays on one protein (HXK4 is the clearest), plus
-      a strip plot of all 22 pair correlations split by same/different type
-- [ ] Paragraph in the final report, in Limitations or its own short subsection
-- [ ] Add to the explainer artifact
-
-### Still open from the interim report
-- [ ] Separate assay types in the cross-protein regime and re-run. Biggest
-      scientific gap and the first thing a reviewer will ask about.
-- [ ] Mutation propagation at full data volume, on GPU with the course cloud
-      credits. The capped run is uninterpretable (control also dropped 0.318 →
-      0.292).
-- [ ] Vary the 8 Å contact cutoff. Mean degree 9.02 is sparser than SSEmb and
-      PreMode use, and is a plausible untested reason structure does nothing.
+Note for the write-up: Spearman is computed on ranks and is therefore completely
+unaffected by z-scoring. The z-scoring exists for training, not evaluation. Say
+so explicitly — the two are easy to conflate.
 
 ---
 
-### Check how you average across assays — possible methods bug
-ProteinGym does **not** take a plain mean of per-assay Spearman. Its appendix:
-"we first average all the assays for a particular function type together,
-resulting in five average values (one each for Activity, Binding,
-Expression…)", then averages those. You take a plain mean over 95 assays, and
-50 of those are organismal fitness, so your headline numbers are weighted
-toward one assay type in a way the benchmark's own convention avoids.
+## Done
 
-- [ ] Recompute the headline numbers ProteinGym's way and see whether 0.409 vs
-      0.383 survives. If it does, report both and say which convention you used.
-      If it does not, that is important and you need to know before the final report.
+### 2026-12-13 — Phase I and the final report
 
-## Final report
+- [x] **Ran the 95-assay GAT under all three ProteinGym within-assay splits,
+      both arms.** This overturned the interim's headline. Structure is worth
+      −0.002 under random, +0.027 modulo, +0.030 contiguous, +0.007
+      leave-one-group-out. The interim's "structure adds nothing" survives only
+      for cross-protein transfer. `scripts/run_within_assay_full.sh`, results in
+      `derived/results/results_esm_{graph,noedge}_fullCV.json`.
+- [x] **Compared against ProteinGym's published supervised benchmark.** All 95
+      assays matched. Eleventh of thirteen on contiguous (0.400 type-balanced
+      against Kermut's 0.575), fifth on modulo, fourth on random.
+      `scripts/12_leaderboard.py` → `derived/figures/leaderboard.csv` and
+      `fig_leaderboard.pdf`.
+- [x] **Checked the averaging convention.** This was flagged as a possible
+      methods bug: ProteinGym averages within function type before averaging
+      across types, while the pipeline took a plain mean over 95 assays, 50 of
+      them organismal fitness. Resolved — `12_leaderboard.py` reports both.
+      Type-balancing lowers absolute scores by roughly 0.045 but leaves every
+      gap intact, and the structure trend gets *stronger*: the random Δ goes
+      from +0.003 to −0.002. No bug; report both conventions.
+- [x] **Report rewritten around Phase I.** Merged the ridge and GAT tables into
+      one spanning all four regimes, replaced the leakage figure with a 3-row
+      table, trimmed to the 5-page limit (body ends page 5, references page 6,
+      no overfull boxes, no `\pending{}` markers).
+- [x] **Leakage citations added**, all actually cited in text: Kapoor &
+      Narayanan, Bushuiev et al., plus three from regulatory genomics —
+      Tahir/LOCO-EPI, Rafi/hashFrag, Schreiber et al. Schreiber is the strongest:
+      same mechanism, different modality, six years earlier.
+- [x] **Public GitHub repo.** <https://github.com/deeppatel96/structure-vs-leakage>
+      — pushed over SSH, in the report as a title footnote. Excludes `data/`,
+      embeddings, graphs, the course folder and `docs/papers/` (published PDFs
+      are not ours to redistribute). Scanned clean for the Columbia email and
+      home-directory paths before the first commit.
+- [x] **Explainer updated** to the split-dependence, with the leaderboard table
+      and three new self-test questions.
+      <https://claude.ai/artifact/3Xv5JUrQ1LY9utR2a1oaCc>
 
-Limit is 2N+3 = **5 pages** for a solo project, references excluded. As of
-2026-12-13 the draft is 5 body pages + 1 page of references, with Phase I
-numbers throughout.
+### Earlier
 
-- [x] Replace the GAT section with the 95-assay results. Superseded by Phase I,
-      which is a bigger result than planned: the structure effect is $-0.002$
-      under random splits and $+0.030$ under contiguous. Tables 1 and 2 merged
-      into one showing ridge, both GAT arms and the structure delta across all
-      four regimes.
-- [x] Add the leakage citations: Kapoor & Narayanan, Bushuiev et al., plus the
-      three regulatory-genomics ones (Tahir/LOCO-EPI, Rafi/hashFrag, Schreiber).
-      Every bibliography entry is now actually cited in the text.
-- [x] Cut to 5 pages. Body ends on page 5, references on page 6, no overfull
-      boxes. Achieved by merging two tables, replacing the leakage figure with a
-      3-row table, and tightening prose — margins are 0.85in, which is as far as
-      they should go.
-- [x] **Public GitHub repo link.** https://github.com/deeppatel96/structure-vs-leakage
-      — in the report as a title footnote. No `\pending{}` markers left.
-- [ ] Note the compute asymmetry — 62 h with the graph against 12.7 h without
-      on LOGO; within-assay it was 37.4 h against 1.1 h. Not yet in the report.
-- [ ] Processed data to a Drive folder and link it.
-- [ ] Rewrite the prose in your own voice. **Still the most important item** —
-      the course handout warns that AI-written prose is recognisable, and the
-      instructor says he can spot it.
-
-## Video
-
-1 + 2N = **3 minutes**, so roughly 3 slides. Not Beamer, not the report.
-
-- [ ] One slide: the problem and the data
-- [ ] One slide: the method
-- [ ] One slide: the result
-- [ ] Record. Introduce yourself at the start.
-
----
-
-## Understanding (carried over from NOTES.md)
-
-- [ ] Visualise the graph attention network — what the attention weights
-      actually land on for a real residue
-- [ ] Visualise model output for a new missense variant end to end
-
----
-
-## Reading list gaps
-
-Two citations `docs/README.md` flags as missing:
-
-- [ ] **Assay-type comparability.** Something on how DMS assay types differ.
-      The inter-assay numbers above are your own evidence, but a citation would
-      place them.
-- [ ] **Neff/L.** Every result is stratified by `MSA_Neff_L_category` with no
-      reference for what effective sequence number measures.
-
-Also in `NOTES.md` but not yet in `docs/README.md`:
-
-- [ ] Livesey & Marsh review of DMS and variant-effect predictors — covers the
-      data-circularity problem, directly relevant to the leakage argument
-- [x] Rafi et al., hashFrag — added to `docs/README.md` and cited in the report,
-      alongside LOCO-EPI and Schreiber et al.
-- [ ] One sentence in Methods acknowledging that pairwise Smith–Waterman is
-      fine at 76 proteins but does not scale, and that CD-HIT or MMseqs2 is
-      what you would use at scale
+- [x] **Inter-assay agreement analysis** — run, corrected, and written up in the
+      explainer with an interactive 22-pair strip plot and the KCNE1 case. Still
+      needs saving as code and adding to the report; both are listed above.
+- [x] **Livesey & Marsh** added to `docs/README.md` as the precedent for the
+      inter-assay work.
+- [x] **Rafi et al., hashFrag** added to `docs/README.md` and cited, alongside
+      LOCO-EPI and Schreiber et al.
