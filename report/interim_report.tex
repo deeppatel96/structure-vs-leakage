@@ -1,0 +1,207 @@
+% ---------------------------------------------------------------------------
+% CS4762 Machine Learning for Functional Genomics -- interim progress report
+% Deep Patel, solo project (N = 1). Limit for N = 1 is 1-3 pages.
+%
+% Compile:  pdflatex interim_report.tex   (twice, for references)
+%
+% Every number here comes from a file in derived/:
+%   Fig 2            scripts/10_fig_interim.py
+%   Fig 3 left       derived/figures_full/ridge_baseline_results.csv
+%   Fig 3 right      derived/results/results_*_subset*.json
+%   leakage numbers  derived/figures_full/fig_leakage.pdf (script 05)
+% ---------------------------------------------------------------------------
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\usepackage{titlesec}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.85}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\setlength{\parskip}{2pt}
+\linespread{0.96}\selectfont
+
+\title{\vspace{-2em}Does protein structure improve variant effect prediction
+once evaluation leakage is removed?}
+\author{Deep Patel}
+\date{\vspace{-0.8em}\small November 2026}
+
+\begin{document}
+\maketitle
+\vspace{-2.2em}
+
+\section{Introduction}
+
+Most missense variants found in patients cannot be interpreted. Only about 2\%
+are confidently classified, and the rest are called variants of uncertain
+significance \cite{premode}. Computational predictors fill that gap, and the
+strongest read evolutionary conservation out of multiple sequence alignments
+(MSAs). That is also where they are weakest, because a protein with few
+sequenced relatives gives a shallow alignment and much worse predictions
+\cite{ssemb}.
+
+Protein structure is an appealing substitute. A residue buried in a tight
+hydrophobic core tolerates different substitutions than one on the surface, and
+the folded structure says which is which without needing any homologues. SSEmb
+\cite{ssemb} pairs an MSA transformer with a structure-based graph network and
+gets its largest gains where alignments are shallow. PreMode \cite{premode}
+runs equivariant graph attention over AlphaFold structures with protein
+language model features and fine-tunes per gene.
+
+I am asking a narrower question than either paper, and it came out of reading
+how both are evaluated. Deep mutational scanning (DMS) measures roughly
+nineteen substitutions at every position, so splitting those measurements
+randomly puts near-siblings of almost every test variant into training. Before
+asking whether structure helps, I want to know how much reported performance is
+an artifact of that. My model is a graph attention network (GAT) \cite{gatv2}
+over residue contact graphs with ESM-2 \cite{esm2} node features, close to
+PreMode's, but my contribution so far is the evaluation.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{../derived/figures_full/fig_overview.pdf}
+\caption{\textbf{(A)} Each assay gives one wild-type sequence, which I embed
+once with ESM-2, and one AlphaFold structure, which I turn into an 8\,\AA{}
+contact graph. The GAT reads both. The ablation deletes every edge and changes
+nothing else. \textbf{(B)} The four splits on a toy 20-residue protein. Random
+and modulo splits both leave the test residue's spatial neighbours in training.}
+\label{fig:overview}
+\end{figure}
+
+\section{Data}
+
+I use ProteinGym v1.3 \cite{proteingym}, a benchmark of 217 DMS assays with
+precomputed cross-validation folds. I kept the assays that have an AlphaFold
+structure, a sequence of at most 1022 residues (the ESM-2 position limit), and
+at least 1500 single substitutions. That leaves \textbf{95 assays over 76
+proteins and 547{,}826 single mutants}, described in Figure~\ref{fig:data}.
+Assay sizes span more than an order of magnitude, and standardised fitness
+scores are bimodal, splitting variants that break the protein from tolerated
+ones.
+
+Before building a single graph I checked that each structure matches its assay,
+by reading the sequence off the PDB file, searching $\pm50$ positions for the
+best offset, and verifying the wild-type letter of every mutant. All 95 matched
+at offset zero.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.76\textwidth]{../derived/figures_full/fig_data.pdf}
+\caption{The 95 selected assays. Colours in the first two panels mark alignment
+depth. Most assays measure organismal fitness, but five different kinds of
+measurement are pooled together whenever I hold out a whole protein, which is a
+confound I have not yet dealt with.}
+\label{fig:data}
+\end{figure}
+
+\section{Methods}
+
+\paragraph{Representations.} I embed each wild-type sequence once with ESM-2
+650M, giving an $L \times 1280$ matrix that every variant of that protein
+reuses, turning 548k forward passes into 76. Residues are nodes, edges join
+C$\alpha$ atoms within 8\,\AA{} for a mean degree of 9.02, and each edge carries
+21 features covering distance, sequence separation and direction.
+
+\paragraph{Models.} The baseline is ridge regression on the ESM-2 embedding at
+the mutated residue plus one-hot wild-type and alternate amino acids. The GAT
+is three GATv2 layers producing a context vector per residue, and a variant is
+scored from the context at its own residue, a pooled protein summary, and the
+substitution identity. I had planned to inject the mutation before message
+passing, as PreMode does, but that needs one copy of the graph per variant and
+ran at 9\,s per optimiser step, or 10--20 hours per run, so I compute context
+once per protein instead.
+
+\paragraph{Splits.} Three regimes are ProteinGym's own folds within each assay:
+random, modulo (residue $i$ goes to fold $i \bmod 5$), and contiguous (each
+fold is a stretch of sequence). The fourth is mine. Leave-one-group-out holds
+out whole homology groups, built by Smith--Waterman alignment over all 76
+proteins and merging any pair above 30\% identity, 50\% coverage and 120
+aligned residues, for 65 groups. At a looser 80-residue threshold it merged
+unrelated pairs such as calmodulin with CD19.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.70\textwidth]{../derived/figures_full/fig_results.pdf}
+\caption{Left: the ridge baseline under four splits, 95 assays. Right: the GAT
+and its ablations on held-out proteins, 12 assays. Error bars are the standard
+deviation over three seeds where I ran them. The dashed line is ridge
+regression on the same 12 assays.}
+\label{fig:results}
+\end{figure}
+
+\section{Preliminary results}
+
+\paragraph{Random splits leak almost completely.} Across all 95 assays, 99.8\%
+of test variants under a random split sit at a residue that also appears in
+training. Modulo removes this entirely, but residues $i$ and $i+1$ always land
+in different folds, so every test residue still has a trained-on neighbour
+within 8\,\AA{}. For a model built to aggregate over that neighbourhood,
+modulo is no protection. Only the contiguous split reduces spatial leakage, to
+0.590.
+
+
+\paragraph{That leakage is worth 0.291 Spearman.} The identical ridge model
+scores 0.643 under a random split and 0.352 under a contiguous one
+(Figure~\ref{fig:results}, left). Nothing changes between those numbers except
+which variants are held out, so the difference is leakage rather than skill,
+and it is larger than the margin by which most new methods claim to beat old
+ones. Published supervised results on this benchmark sit around 0.5--0.6 on
+random splits, which suggests both that my baseline is correct and that much of
+the literature is measured in the leaky regime.
+
+\paragraph{Structure has not helped yet.} On held-out proteins the contact
+graph is worth $+0.002$ Spearman over an edge-free model with the same
+parameters, $0.318$ against $0.316$ across three seeds
+(Figure~\ref{fig:results}, right). That is a quarter of the seed-to-seed
+standard deviation, so it is not a small effect but no effect. I ran two more
+arms to work out why. If ESM-2 already encodes structure, removing it should
+make the graph valuable, but with one-hot node features the graph instead costs
+$0.018$. If the problem is that my design never lets the mutation interact with
+its neighbourhood, then pooling the mutated residue's neighbours with weights
+from the substitution should help, and that costs $0.009$. Three ways of using
+the same graph, none better than none at all.
+
+The clear win so far is the architecture, not the structure. A GAT knowing
+only which amino acid changes to which reaches 0.227 on held-out proteins,
+against 0.092 for ridge regression with the full embedding.
+
+\section{Next steps}
+
+My GAT numbers come from a 12-assay subset while the ridge baseline runs on all
+95, so I cannot yet say whether my model beats my own baseline. That run is
+going now and is the first thing I will report. Two problems I did not
+anticipate have come up. The first is the confound in Figure~\ref{fig:data}:
+holding out a protein also means training on binding and activity assays and
+testing on organismal fitness, so part of the drop is the change of measurement
+rather than of protein. I plan to separate assay types and re-run. The second
+is cost. Full mutation propagation is the model I proposed, and on my laptop a
+single run is 10--20 hours. Capping the training set makes it fit but drops the
+ordinary model to 0.292, so that comparison would tell me nothing. I will run
+it on a GPU with the course cloud credits, which should also let me raise the
+8\,\AA{} cutoff. One question for reviewers: is a well-evidenced negative
+result a reasonable basis for the final report, or should I spend the remaining
+time trying to make structure work?
+
+\setlength{\leftmargini}{1.1em}
+\begin{thebibliography}{9}\scriptsize
+\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\topsep}{2pt}
+\bibitem{premode} Zhong, G. et al. PreMode predicts mode-of-action of missense
+variants by deep graph representation learning of protein sequence and
+structural context. \emph{Nat. Commun.} \textbf{16}, 7189 (2025).
+\bibitem{ssemb} Blaabjerg, L. M. et al. SSEmb: A joint embedding of protein
+sequence and structure enables robust variant effect predictions.
+\emph{Nat. Commun.} \textbf{15}, 9646 (2024).
+\bibitem{proteingym} Notin, P. et al. ProteinGym: large-scale benchmarks for
+protein fitness prediction and design. \emph{NeurIPS} \textbf{36} (2023).
+\bibitem{gatv2} Brody, S., Alon, U. \& Yahav, E. How attentive are graph
+attention networks? \emph{ICLR} (2022). arXiv:2105.14491.
+\bibitem{esm2} Lin, Z. et al. Evolutionary-scale prediction of atomic-level
+protein structure with a language model. \emph{Science} \textbf{379}, 1123
+(2023).
+\end{thebibliography}
+
+\end{document}

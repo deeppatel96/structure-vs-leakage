@@ -1,0 +1,41 @@
+# ---- Bulk inputs: re-downloadable from ProteinGym, 1.8 GB ----
+data/
+
+# ---- Derived artefacts that are large and regenerable ----
+# 153 MB of ESM-2 tensors; regenerate with 03_extract_embeddings.py
+derived/embeddings/
+# 14 MB of contact graphs; regenerate with 04_build_graphs.py
+derived/graphs/
+# run logs: machine-specific paths and timings
+derived/logs/
+
+# Kept deliberately: derived/results/ (the paper's evidence, 124 KB) and
+# derived/figures*/ -- a reader can rebuild every figure without re-running
+# 37 hours of GPU time.
+
+# ---- Not ours to redistribute ----
+# published PDFs; see docs/README.md for DOIs and links
+docs/papers/
+# course handouts, submissions, instructor feedback
+docs/course/
+
+# ---- Local scratch ----
+submission_backup/
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/
+
+# ---- LaTeX build products ----
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.bbl
+*.blg
+*.toc
+
+# pdflatex pass logs (contain absolute local paths)
+report/pass*.txt

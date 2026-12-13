@@ -1,0 +1,40 @@
+regime,method,source,n,plain_mean,balanced_mean
+random,ESM-1v Embeddings,published,95,0.5573894736842105,0.5706027948717949
+random,MSA Transformer Embeddings,published,95,0.5948631578947369,0.6247655714285715
+random,Tranception Embeddings,published,95,0.6348,0.6418817765567766
+random,Kermut,published,95,0.7188736842105262,0.7369626813186814
+random,DeepSequence + One-Hot Encodings,published,95,0.4992842105263159,0.5037293186813188
+random,ESM-1v + One-Hot Encodings,published,95,0.5475157894736841,0.5650479413919414
+random,MSA_Transformer + One-Hot Encodings,published,95,0.5110105263157896,0.5166501318681319
+random,TranceptEVE + One-Hot Encodings,published,95,0.5301263157894737,0.5258389157509158
+random,Tranception + One-Hot Encodings,published,95,0.5257473684210526,0.5410416666666666
+random,One-Hot Encodings,published,95,0.5766105263157896,0.6024463296703296
+random,ProteinNPT,published,95,0.6999894736842105,0.7170740073260073
+random,Ours: ESM-2 + graph,ours,95,0.6637469919857323,0.6639442075013351
+random,"Ours: ESM-2, no edges",ours,95,0.6605430045323826,0.6655008282286168
+modulo,ESM-1v Embeddings,published,95,0.5100421052631581,0.4995732014652015
+modulo,MSA Transformer Embeddings,published,95,0.5534631578947369,0.5619928315018314
+modulo,Tranception Embeddings,published,95,0.5326421052631579,0.49810863003663003
+modulo,Kermut,published,95,0.6147894736842106,0.6198778351648352
+modulo,DeepSequence + One-Hot Encodings,published,95,0.43425263157894733,0.42446545421245424
+modulo,ESM-1v + One-Hot Encodings,published,95,0.4407999999999999,0.41921144322344317
+modulo,MSA_Transformer + One-Hot Encodings,published,95,0.44825263157894746,0.44037978021978025
+modulo,TranceptEVE + One-Hot Encodings,published,95,0.4722105263157894,0.44816385347985344
+modulo,Tranception + One-Hot Encodings,published,95,0.4442842105263158,0.41489347619047623
+modulo,One-Hot Encodings,published,95,0.00774736842105263,0.0003132417582417578
+modulo,ProteinNPT,published,95,0.5813789473684211,0.5798984175824176
+modulo,Ours: ESM-2 + graph,ours,95,0.5352851358235045,0.49856176839019506
+modulo,"Ours: ESM-2, no edges",ours,95,0.5128346060593987,0.47187311994927394
+contiguous,ESM-1v Embeddings,published,95,0.4882000000000001,0.4663146007326008
+contiguous,MSA Transformer Embeddings,published,95,0.5172947368421051,0.5150091831501833
+contiguous,Tranception Embeddings,published,95,0.45551578947368415,0.40461919780219785
+contiguous,Kermut,published,95,0.5664947368421054,0.5746870952380952
+contiguous,DeepSequence + One-Hot Encodings,published,95,0.43956842105263166,0.4267504395604396
+contiguous,ESM-1v + One-Hot Encodings,published,95,0.44465263157894735,0.4198673846153846
+contiguous,MSA_Transformer + One-Hot Encodings,published,95,0.4484842105263157,0.4385678864468865
+contiguous,TranceptEVE + One-Hot Encodings,published,95,0.47671578947368415,0.45010275091575097
+contiguous,Tranception + One-Hot Encodings,published,95,0.4475684210526316,0.4145731501831501
+contiguous,One-Hot Encodings,published,95,0.03843157894736842,0.018667494505494504
+contiguous,ProteinNPT,published,95,0.5326315789473685,0.5358995787545788
+contiguous,Ours: ESM-2 + graph,ours,95,0.4331005337278136,0.40020125009659857
+contiguous,"Ours: ESM-2, no edges",ours,95,0.4069987289677824,0.37068768612076

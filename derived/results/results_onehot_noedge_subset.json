@@ -1,0 +1,25 @@
+{
+  "logo": {
+    "per_assay": {
+      "A0A247D711_LISMN_Stadelmann_2021": 0.34884423732128317,
+      "CD19_HUMAN_Klesmith_2019_FMC_singles": 0.06105199935780705,
+      "DLG4_RAT_McLaughlin_2012": 0.2775600628892678,
+      "DYR_ECOLI_Nguyen_2023": 0.23282225087825204,
+      "P53_HUMAN_Giacomelli_2018_Null_Etoposide": 0.14763760121199648,
+      "Q53Z42_HUMAN_McShan_2019_binding-TAPBPR": 0.11102661081320687,
+      "Q59976_STRSQ_Romero_2015": 0.3369424548799143,
+      "RASK_HUMAN_Weng_2022_abundance": 0.06913408336889539,
+      "RASK_HUMAN_Weng_2022_binding-DARPin_K55": 0.22509073059356102,
+      "RASH_HUMAN_Bandaru_2017": 0.3286349454614089,
+      "TPK1_HUMAN_Weile_2017": 0.20081087081746588,
+      "VKOR1_HUMAN_Chiasson_2020_abundance": 0.38354541471661197
+    },
+    "mean": 0.22692510519247255,
+    "by_depth": {
+      "low": 0.2087734751950886,
+      "medium": 0.25808133780679976,
+      "high": 0.21392050257552933
+    },
+    "minutes": 4.058843183517456
+  }
+}

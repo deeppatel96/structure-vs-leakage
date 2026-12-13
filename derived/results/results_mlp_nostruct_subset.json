@@ -1,0 +1,94 @@
+{
+  "fold_random_5": {
+    "per_assay": {
+      "CD19_HUMAN_Klesmith_2019_FMC_singles": 0.5012447959051868,
+      "A0A247D711_LISMN_Stadelmann_2021": 0.6301610539317444,
+      "DLG4_RAT_McLaughlin_2012": 0.7193316095096395,
+      "P53_HUMAN_Giacomelli_2018_Null_Etoposide": 0.7234796660369882,
+      "Q59976_STRSQ_Romero_2015": 0.6767804207882562,
+      "TPK1_HUMAN_Weile_2017": 0.2774850885279298,
+      "VKOR1_HUMAN_Chiasson_2020_abundance": 0.7446033815771417,
+      "Q53Z42_HUMAN_McShan_2019_binding-TAPBPR": 0.6772189090969964,
+      "RASK_HUMAN_Weng_2022_abundance": 0.460516764887933,
+      "DYR_ECOLI_Nguyen_2023": 0.6651004870505608,
+      "RASK_HUMAN_Weng_2022_binding-DARPin_K55": 0.7213374127266439,
+      "RASH_HUMAN_Bandaru_2017": 0.7307282642624979
+    },
+    "mean": 0.6273323211917933,
+    "by_depth": {
+      "low": 0.6435542813458897,
+      "medium": 0.594021949997581,
+      "high": 0.6444207322319089
+    },
+    "minutes": 2.2722131490707396
+  },
+  "fold_modulo_5": {
+    "per_assay": {
+      "CD19_HUMAN_Klesmith_2019_FMC_singles": 0.28093510950638934,
+      "A0A247D711_LISMN_Stadelmann_2021": 0.44952362328688833,
+      "DLG4_RAT_McLaughlin_2012": 0.5554885459085885,
+      "P53_HUMAN_Giacomelli_2018_Null_Etoposide": 0.653531541209916,
+      "Q59976_STRSQ_Romero_2015": 0.6075021870445692,
+      "TPK1_HUMAN_Weile_2017": 0.23472940417437443,
+      "VKOR1_HUMAN_Chiasson_2020_abundance": 0.5105571467732288,
+      "Q53Z42_HUMAN_McShan_2019_binding-TAPBPR": 0.44945415319937154,
+      "RASK_HUMAN_Weng_2022_abundance": 0.36441044063710465,
+      "DYR_ECOLI_Nguyen_2023": 0.5162861276477497,
+      "RASK_HUMAN_Weng_2022_binding-DARPin_K55": 0.5912624498099025,
+      "RASH_HUMAN_Bandaru_2017": 0.5943863761937259
+    },
+    "mean": 0.48400559211598404,
+    "by_depth": {
+      "low": 0.48486970497794557,
+      "medium": 0.45056072279788595,
+      "high": 0.5165863485721207
+    },
+    "minutes": 2.3401200135548907
+  },
+  "fold_contiguous_5": {
+    "per_assay": {
+      "CD19_HUMAN_Klesmith_2019_FMC_singles": 0.16041033261315096,
+      "A0A247D711_LISMN_Stadelmann_2021": 0.40060864279454195,
+      "DLG4_RAT_McLaughlin_2012": 0.4498824585369924,
+      "P53_HUMAN_Giacomelli_2018_Null_Etoposide": 0.3783169473863438,
+      "Q59976_STRSQ_Romero_2015": 0.5594040972321326,
+      "TPK1_HUMAN_Weile_2017": 0.23230043946068513,
+      "VKOR1_HUMAN_Chiasson_2020_abundance": 0.509419248117722,
+      "Q53Z42_HUMAN_McShan_2019_binding-TAPBPR": 0.24165575598273253,
+      "RASK_HUMAN_Weng_2022_abundance": 0.22788866023559798,
+      "DYR_ECOLI_Nguyen_2023": 0.4541682782804754,
+      "RASK_HUMAN_Weng_2022_binding-DARPin_K55": 0.3918867345917807,
+      "RASH_HUMAN_Bandaru_2017": 0.522237155635249
+    },
+    "mean": 0.37734822923895034,
+    "by_depth": {
+      "low": 0.34730459533275726,
+      "medium": 0.38569488519831807,
+      "high": 0.3990452071857758
+    },
+    "minutes": 2.54023353656133
+  },
+  "logo": {
+    "per_assay": {
+      "A0A247D711_LISMN_Stadelmann_2021": 0.27115488003339455,
+      "CD19_HUMAN_Klesmith_2019_FMC_singles": 0.09370122817000429,
+      "DLG4_RAT_McLaughlin_2012": 0.5453437099240668,
+      "DYR_ECOLI_Nguyen_2023": 0.42479633380941795,
+      "P53_HUMAN_Giacomelli_2018_Null_Etoposide": 0.3464258595078118,
+      "Q53Z42_HUMAN_McShan_2019_binding-TAPBPR": 0.17084400419722282,
+      "Q59976_STRSQ_Romero_2015": 0.4574619763468168,
+      "RASK_HUMAN_Weng_2022_abundance": 0.01163112109265899,
+      "RASK_HUMAN_Weng_2022_binding-DARPin_K55": 0.4113486428737931,
+      "RASH_HUMAN_Bandaru_2017": 0.4184255773365515,
+      "TPK1_HUMAN_Weile_2017": 0.1933622265968267,
+      "VKOR1_HUMAN_Chiasson_2020_abundance": 0.41583771979263634
+    },
+    "mean": 0.31336110664010014,
+    "by_depth": {
+      "low": 0.31415641940881933,
+      "medium": 0.3093764817333757,
+      "high": 0.3165504187781054
+    },
+    "minutes": 4.567185203234355
+  }
+}
