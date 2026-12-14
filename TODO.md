@@ -21,11 +21,19 @@ Drive link. Everything else on this page is optional strengthening.
       `report/report.tex` are correct and traceable — treat it as a scaffold,
       not a draft. The header comment in the file says the same thing.
 - [ ] **Video.** 1 + 2N = **3 minutes**, so roughly 3 slides. Not Beamer, not
-      the report.
-  - [ ] Slide 1: the problem and the data
-  - [ ] Slide 2: the method
-  - [ ] Slide 3: the result — lead with the split-dependence, it is the finding
-  - [ ] Record. Introduce yourself at the start.
+      the report. Deck and script are drafted in `video/`; only the recording
+      is left.
+  - [x] Slide 1: the problem and the data
+  - [x] Slide 2: the method
+  - [x] Slide 3: the result — leads with the split-dependence
+  - [ ] **Open `video/structure_vs_leakage_video.pptx` and check that the bar
+        chart on slide 3 renders.** It is a native PowerPoint chart and could
+        not be previewed on this machine (no LibreOffice), so it is unverified
+        visually. Everything else was rendered and checked.
+  - [ ] Read `video/video_script.md` aloud once against a timer before
+        recording — it is written to ~420 words for a 3:00 target, but your
+        pace is yours. The same text is in each slide's speaker notes.
+  - [ ] Record. Introduce yourself at the start (the script opens with it).
 - [ ] **Processed data to a Drive folder, and link it.** The repo deliberately
       excludes `data/`, `derived/embeddings/` and `derived/graphs/` as bulk or
       regenerable. Reviewers still need a path to them.
