@@ -86,7 +86,7 @@ s1.addText("95 ProteinGym deep mutational scanning (DMS) assays  ·  548k varian
   valign: "middle", isTextBox: true, margin: 0, objectName: "data-line",
 });
 s1.addNotes(
-  "Hi, I'm Deep Patel. I asked whether 3D protein structure improves variant effect prediction \u2014 and found you can't answer that until you fix how these models are graded.\n\nA deep mutational scanning assay, or DMS, measures about nineteen substitutions at every residue. Columns here are residues, rows are substitutions, shaded cells are held out for testing.\n\nUnder a random split, on top, almost every held-out variant has a sibling at the same residue in training \u2014 99.8% across all 95 assays. The model isn't being asked to understand the protein, just to interpolate.\n\nHold out a contiguous stretch instead and that drops to zero. Same data, same model: Spearman correlation falls from 0.64 to 0.35.\n\n[~50 s. Advance on 'from 0.64 to 0.35']"
+  "Hi, I'm Deep Patel. I asked whether 3D protein structure improves variant effect prediction \u2014 and found you can't answer that until you fix how these models are graded.\n\nA deep mutational scanning assay \u2014 DMS \u2014 measures about nineteen substitutions at every residue. Columns are residues, rows are substitutions, shaded cells are held out.\n\nUnder a random split, almost every held-out variant has a sibling at the same residue in training: 99.8% across all 95 assays. Hold out a contiguous stretch instead and that drops to zero. Same data, same model \u2014 Spearman correlation falls from 0.64 to 0.35.\n\n[~42 s. Advance on 'from 0.64 to 0.35']"
 );
 
 /* ================= Slide 2 : architecture ================= */
@@ -153,6 +153,25 @@ box(s2, { name: "head", x: 9.1, y: 3.07, w: 1.85, h: 1.05, title: "MLP head",
 box(s2, { name: "out", x: 11.5, y: 3.07, w: 1.3, h: 1.05, title: "predicted\nfitness",
           size: 12.5, fill: "FFFFFF", border: TEAL, ink: TEAL });
 
+s2.addShape(pres.ShapeType.roundRect, {
+  x: 9.05, y: 1.46, w: 3.78, h: 1.46, fill: { color: PAPER },
+  line: { color: PALE, width: 1.25 }, rectRadius: 0.07, objectName: "differs-card",
+});
+s2.addText("How this differs from the closest published models", {
+  x: 9.27, y: 1.56, w: 3.4, h: 0.3, fontSize: 10.5, bold: true, color: NAVY,
+  isTextBox: true, margin: 0, valign: "middle", objectName: "differs-head",
+});
+s2.addText(
+  [
+    { text: "PreMode propagates the mutation through the graph; I score after — ~100× cheaper", options: { bullet: { indent: 10 }, breakLine: true } },
+    { text: "PreMode splits randomly within one gene; I hold out positions and whole homology groups", options: { bullet: { indent: 10 }, breakLine: true } },
+    { text: "SSEmb is zero-shot over an MSA; this is supervised, MSA-free and single-sequence", options: { bullet: { indent: 10 } } },
+  ],
+  { x: 9.27, y: 1.88, w: 3.4, h: 0.96, fontSize: 9, color: INK, isTextBox: true,
+    margin: 0, valign: "top", lineSpacingMultiple: 1.0, paraSpaceAfter: 3,
+    objectName: "differs-list" }
+);
+
 arrow(s2, 2.5, 2.27, 2.95, 2.27, "a-seq-esm");
 arrow(s2, 2.5, 4.69, 3.17, 4.62, "a-str-graph");
 arrow(s2, 5.45, 2.52, 6.15, 3.32, "a-esm-gat");
@@ -173,7 +192,7 @@ s2.addText("ablation:\nedges off", {
 
 contribution(s2, "A matched pair: the contact edges are the only difference between the two arms", 6.5);
 s2.addNotes(
-  "The design is deliberately plain, because the point of the project is the evaluation.\n\nSequence goes through ESM-2, a frozen protein language model, embedded once per protein and shared across its variants \u2014 548,000 forward passes become 76.\n\nStructure goes in as this graph: one node per residue, an edge wherever two residues come within 8 angstroms in the AlphaFold model. This is a real one \u2014 E. coli dihydrofolate reductase. Three GATv2 graph attention layers read it, an MLP head predicts fitness, 661,000 parameters in total.\n\nThen I run the identical network with the edges deleted. Nothing else changes, so any gap between the two arms is exactly what contact structure is worth.\n\n[~50 s. Point at the red dashed line on 'edges deleted']"
+  "The design is deliberately minimal \u2014 what I'm testing is the evaluation, not the architecture.\n\nESM-2 is a protein language model trained on millions of unlabelled sequences. Its per-residue embedding already encodes which amino acids evolution tolerates at each position \u2014 it does an alignment's job without needing one. I freeze it and embed each protein once, shared across all its variants, so 548,000 forward passes become 76.\n\nThe graph is where structure enters. Nodes are residues; an edge joins any two whose alpha carbons sit within 8 angstroms. Each edge carries the distance and the sequence separation, so a backbone neighbour and a long-range contact at equal distance look different. The GATv2 layers attend over those edges, so each residue learns which of its contacts matter instead of averaging them. The head scores a variant from three things: the context at its residue, a summary of the whole protein, and the substitution itself.\n\nOn the right, how this differs from the two closest published models. Then I delete the edges and change nothing else \u2014 that gap is what structure is worth.\n\n[~75 s, the long slide. Point at the red dashed line on 'delete the edges']"
 );
 
 /* ================= Slide 3 : leakage result ================= */
@@ -182,7 +201,7 @@ s3.addText("Most of the headline score is leakage, not skill", { placeholder: "t
 s3.addImage({ path: FIG + "/fig_slide_regimes.png", x: 0.62, y: 1.45, w: 12.1, h: 4.70, objectName: "regimes-figure" });
 contribution(s3, "The rightmost split is mine: leave-one-out over 65 homology groups, not part of ProteinGym", 6.45);
 s3.addNotes(
-  "Here is that pair, scored four ways, with less and less position leakage as you move right.\n\nUnder a random split it looks excellent \u2014 0.66, which would sit in the top quarter of the published ProteinGym leaderboard. Under contiguous splits the same model gets 0.43.\n\nThe last group is a split I had to build myself, because ProteinGym doesn't provide one. I grouped the 76 proteins into 65 homology groups by Smith\u2013Waterman alignment and held out a whole group, so the model faces a protein it has genuinely never seen. There it gets 0.41.\n\nSo about a third of what a random split reports isn't skill.\n\n[~45 s. If running long, cut the leaderboard sentence]"
+  "Here is that pair, scored four ways, with less position leakage as you move right.\n\nA random split looks excellent \u2014 0.66. Contiguous splits give 0.43.\n\nThe last group is a split I built myself, because ProteinGym has none: I grouped the 76 proteins into 65 homology groups by Smith\u2013Waterman alignment and held out a whole group, so the model meets a protein it has never seen. There it gets 0.41.\n\nAbout a third of the random-split score isn't skill.\n\n[~33 s. If running short, add: that 0.66 would sit in the top quarter of the published ProteinGym leaderboard]"
 );
 
 /* ================= Slide 4 : the finding ================= */
@@ -203,7 +222,7 @@ s4.addText("github.com/deeppatel96/structure-vs-leakage", {
   valign: "middle", isTextBox: true, margin: 0, objectName: "repo-link",
 });
 s4.addNotes(
-  "And this is the part I didn't expect. This chart is just the gap between those two arms, split by split.\n\nUnder a random split the contact graph is worth minus 0.002. Nothing. Under a contiguous split the same graph in the same model is worth plus 0.030. Nothing about the structural information changed \u2014 only the chance to ignore it. Where the model can memorise a position's average effect, it never consults the fold.\n\nBut across proteins the graph is worth only 0.007, and three different ways of wiring structure in all land within 0.02 of using none.\n\nStructure helps interpolation, not transfer \u2014 and you cannot see that until the leak is closed. Code and results are in the repo. Thank you.\n\n[~55 s. Slow down on 'same graph in the same model']"
+  "This is the part I didn't expect \u2014 just the gap between those two arms, split by split.\n\nUnder a random split the contact graph is worth minus 0.002. Nothing. Under a contiguous split the same graph in the same model is worth plus 0.030. Nothing about the structure changed, only the chance to ignore it: where a model can memorise a position's average effect, it never consults the fold.\n\nBut across proteins the graph is worth only 0.007, and three different ways of wiring structure in all land within 0.02 of using none.\n\nStructure helps interpolation, not transfer \u2014 and you can't see that until the leak is closed. Code and results are in the repo. Thank you.\n\n[~46 s. Slow down on 'the same graph in the same model']"
 );
 
 (async () => {
