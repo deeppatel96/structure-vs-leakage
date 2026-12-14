@@ -20,20 +20,18 @@ Drive link. Everything else on this page is optional strengthening.
       badly and the instructor says he can spot it. The numbers and structure in
       `report/report.tex` are correct and traceable — treat it as a scaffold,
       not a draft. The header comment in the file says the same thing.
-- [ ] **Video.** 1 + 2N = **3 minutes**, so roughly 3 slides. Not Beamer, not
-      the report. Deck and script are drafted in `video/`; only the recording
-      is left.
-  - [x] Slide 1: the problem and the data
-  - [x] Slide 2: the method
-  - [x] Slide 3: the result — leads with the split-dependence
-  - [ ] **Open `video/structure_vs_leakage_video.pptx` and check that the bar
-        chart on slide 3 renders.** It is a native PowerPoint chart and could
-        not be previewed on this machine (no LibreOffice), so it is unverified
-        visually. Everything else was rendered and checked.
-  - [ ] Read `video/video_script.md` aloud once against a timer before
-        recording — it is written to ~420 words for a 3:00 target, but your
-        pace is yours. The same text is in each slide's speaker notes.
+- [ ] **Video.** 1 + 2N = **3 minutes**. Deck and script are drafted in
+      `video/`; only the recording is left.
+  - [x] Slide 1: the problem and the data — leakage cartoon
+  - [x] Slide 2: the method — network architecture diagram
+  - [x] Slide 3: the leakage collapse across all four splits
+  - [x] Slide 4: the finding — what the graph is worth, split by split
+  - [x] Narration in the presenter notes, not on the slides
+  - [x] All four slides rendered and visually checked (Keynote → PDF)
+  - [ ] Read `video/video_script.md` aloud against a timer. It is written to
+        ~460 words for ~3:05; the script lists what to cut if you run long.
   - [ ] Record. Introduce yourself at the start (the script opens with it).
+        Use presenter view so the notes stay off the shared screen.
 - [ ] **Processed data to a Drive folder, and link it.** The repo deliberately
       excludes `data/`, `derived/embeddings/` and `derived/graphs/` as bulk or
       regenerable. Reviewers still need a path to them.

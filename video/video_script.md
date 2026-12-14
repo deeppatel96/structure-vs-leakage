@@ -1,84 +1,116 @@
 # 3-minute video script
 
-**Deck:** `structure_vs_leakage_video.pptx` (3 slides; the same text is in each slide's speaker notes)
-**Target:** 3:00. ~420 words at a normal speaking pace (~145 wpm), which leaves room to breathe.
+**Deck:** `structure_vs_leakage_video.pptx` — 4 slides, figure-led. The same narration
+is in each slide's **presenter notes**, so you can read it off the presenter display
+in Zoom and keep the slides themselves clean.
+
+**Length:** ~460 spoken words, about 3:05 at a normal pace. The handout allows
+1 + 2N minutes for a team of N, so 3:00 for one person, and says slightly more than
+one slide per minute is fine if it keeps the slides uncluttered.
+
 **Requirement met:** self-introduction in the first sentence.
 
 ---
 
-## Slide 1 — The problem and the data · 0:00–0:55
+## Slide 1 — Random splits grade a model on variants it has already seen · 0:00–0:50
 
-> Hi, I'm Deep Patel, and this is my project for Machine Learning for Functional
-> Genomics.
+> Hi, I'm Deep Patel. I asked whether 3D protein structure improves variant effect
+> prediction — and found you can't answer that until you fix how these models are
+> graded.
 >
-> I wanted to answer a simple question: does 3D protein structure actually improve
-> variant effect prediction? And what I found is that you can't answer it until you
-> fix how the models are being graded.
+> A deep mutational scanning assay, or DMS, measures about nineteen substitutions at
+> every residue. Columns here are residues, rows are substitutions, shaded cells are
+> held out for testing.
 >
-> Here's the problem. A deep mutational scanning experiment measures roughly nineteen
-> different substitutions at every single residue of a protein. So when you split
-> those variants randomly into train and test, you hand the model a sibling of almost
-> every test variant — 99.8% of test variants share a residue with training data.
+> Under a random split, on top, almost every held-out variant has a sibling at the
+> same residue in training — 99.8% across all 95 assays. The model isn't being asked
+> to understand the protein, just to interpolate.
 >
-> That means the model isn't being asked whether it understands the protein. It's
-> being asked to interpolate within positions it has already seen. An identical ridge
-> model scores 0.64 under a random split and 0.35 under a contiguous one. That 0.29
-> gap is leakage, not skill.
+> Hold out a contiguous stretch instead and that drops to zero. Same data, same
+> model: Spearman correlation falls from 0.64 to 0.35.
 
-*(pause before advancing)*
+*Advance on "from 0.64 to 0.35".*
 
-## Slide 2 — The method · 0:55–1:50
+## Slide 2 — The same network, with and without the contact graph · 0:50–1:40
 
-> So I built the comparison to be as boring as possible, because the point is the
-> evaluation, not the architecture.
+> The design is deliberately plain, because the point of the project is the
+> evaluation.
 >
-> Sequence goes in through ESM-2, embedded once per protein and shared across all of
-> that protein's variants — that turns about 548,000 forward passes into 76. Structure
-> goes in as an 8-angstrom contact graph over the AlphaFold model, read by three GATv2
-> attention layers. The whole thing is 661,000 parameters.
+> Sequence goes through ESM-2, a frozen protein language model, embedded once per
+> protein and shared across its variants — 548,000 forward passes become 76.
 >
-> Then I delete the edges and change nothing else. So the gap between those two arms
-> is exactly what contact structure is worth — nothing else differs.
+> Structure goes in as this graph: one node per residue, an edge wherever two
+> residues come within 8 angstroms in the AlphaFold model. This is a real one —
+> E. coli dihydrofolate reductase. Three GATv2 graph attention layers read it, an MLP
+> head predicts fitness, 661,000 parameters in total.
 >
-> And I score that identical pair under four splits, ordered by how much position
-> leakage survives. Random, where almost everything leaks. Modulo, ProteinGym's own
-> position-based split, which removes the same-residue leak but still leaves every
-> test residue with a trained-on neighbour in space. Contiguous, which holds out whole
-> stretches of sequence. And leave-one-group-out across 65 homology groups, which asks
-> the model about a protein it has genuinely never seen.
+> Then I run the identical network with the edges deleted. Nothing else changes, so
+> any gap between the two arms is exactly what contact structure is worth.
 
-## Slide 3 — The result · 1:50–3:00
+*Point at the red dashed line on "edges deleted".*
 
-> Here's the result, and it's the thing I didn't expect.
+## Slide 3 — Most of the headline score is leakage, not skill · 1:40–2:25
+
+> Here is that pair, scored four ways, with less and less position leakage as you
+> move right.
 >
-> Adding the contact graph is worth minus 0.002 Spearman under a random split, and
-> plus 0.030 under a contiguous one. Same graph. Same model. Same 95 assays. Nothing
-> about the structural information changed between those two bars — only the
-> opportunity to avoid using it. When a model can memorize each position's average
-> effect, it never consults the fold. Take that shortcut away, and the fold starts to
-> pay.
+> Under a random split it looks excellent — 0.66, which would sit in the top quarter
+> of the published ProteinGym leaderboard. Under contiguous splits the same model
+> gets 0.43.
 >
-> But across proteins the story reverses. Under leave-one-group-out the graph is worth
-> only 0.007, and three architecturally different ways of wiring structure in all land
-> within 0.02 of using no structure at all.
+> The last group is a split I had to build myself, because ProteinGym doesn't provide
+> one. I grouped the 76 proteins into 65 homology groups by Smith–Waterman alignment
+> and held out a whole group, so the model faces a protein it has genuinely never
+> seen. There it gets 0.41.
 >
-> So structure helps a model interpolate inside a protein it already knows. It doesn't
-> help it transfer to a new one. And that is a claim you can only make once the
-> leakage is gone — which is really the argument of the whole project. Code and
-> results are in the repo. Thank you.
+> So about a third of what a random split reports isn't skill.
+
+## Slide 4 — Structure only pays once the leak is closed · 2:25–3:05
+
+> And this is the part I didn't expect. This chart is just the gap between those two
+> arms, split by split.
+>
+> Under a random split the contact graph is worth minus 0.002. Nothing. Under a
+> contiguous split the same graph in the same model is worth plus 0.030. Nothing
+> about the structural information changed — only the chance to ignore it. Where the
+> model can memorise a position's average effect, it never consults the fold.
+>
+> But across proteins the graph is worth only 0.007, and three different ways of
+> wiring structure in all land within 0.02 of using none.
+>
+> Structure helps interpolation, not transfer — and you cannot see that until the
+> leak is closed. Code and results are in the repo. Thank you.
 
 ---
 
 ## Delivery notes
 
-- **The one sentence that has to land:** "Same graph, same model, same 95 assays" on
-  slide 3. Slow down there — it's the whole finding.
-- **Don't rush slide 1.** The 99.8% number is what makes the rest matter; if the
-  audience doesn't feel the leak, the result on slide 3 sounds like a small delta.
-- **Numbers to say aloud as words:** "point six four", "point two nine", "minus point
-  zero zero two", "plus point zero three zero". Avoid "negative" — "minus" is shorter.
-- **If you run long,** cut the modulo and contiguous descriptions on slide 2 to "two
-  intermediate splits" and name only random and leave-one-group-out. Saves ~15 s.
-- **If you run short,** add on slide 3: "This is the same mechanism Schreiber and
-  colleagues identified in regulatory genomics, where sharing genomic loci between
-  train and test lets a model falsely appear to perform well."
+- **The sentence that has to land:** "the same graph in the same model is worth plus
+  0.030", on slide 4. Slow down there — it is the finding.
+- **Don't rush slide 1.** The 99.8% is what makes everything after it matter. If the
+  audience doesn't feel the leak, slide 4 sounds like a rounding error.
+- **Numbers as words:** "point six six", "point four three", "minus point zero zero
+  two", "plus point zero three". Say "minus", not "negative" — it's shorter.
+- **The amber NEW tags** mark the three contributions: the leakage measurement, the
+  matched-pair ablation, and the 65-group homology split. You don't need to read them
+  aloud; they're there so a viewer can see what was yours.
+- **If you run long:** cut the ProteinGym-leaderboard sentence on slide 3 (−8 s) and
+  "and three different ways of wiring structure in all land within 0.02 of using
+  none" on slide 4 (−7 s).
+- **If you run short:** on slide 4 add — "This is the same mechanism Schreiber and
+  colleagues found in regulatory genomics, where sharing genomic loci between train
+  and test lets a model falsely appear to perform well."
+- **Recording:** Zoom is easiest, per the handout. Face on camera is optional. Use
+  presenter view so the notes stay off the shared screen.
+
+---
+
+## Regenerating the figures
+
+The three rendered figures come from `scripts/13_fig_slides.py`, and the two bar
+charts read `derived/figures/structure_delta.csv` rather than hard-coded numbers, so
+they cannot drift from the report:
+
+```bash
+python scripts/13_fig_slides.py derived/graphs derived/figures_slides
+```
