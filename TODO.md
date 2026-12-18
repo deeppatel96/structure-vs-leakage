@@ -20,18 +20,38 @@ Drive link. Everything else on this page is optional strengthening.
       badly and the instructor says he can spot it. The numbers and structure in
       `report/report.tex` are correct and traceable — treat it as a scaffold,
       not a draft. The header comment in the file says the same thing.
-- [ ] **Video.** 1 + 2N = **3 minutes**. Deck and script are drafted in
+- [ ] **Video.** 1 + 2N = **3 minutes**. Deck and script are built in
       `video/`; only the recording is left.
-  - [x] Slide 1: the problem and the data — leakage cartoon
-  - [x] Slide 2: the method — network architecture diagram
-  - [x] Slide 3: the leakage collapse across all four splits
-  - [x] Slide 4: the finding — what the graph is worth, split by split
+  - [x] Slide 1: why it matters and the data — the uncertainty gap (BRCA1 89%
+        VUS), what DMS measures, the 217 → 201 → 95 funnel, and the
+        selection-type strip
+  - [x] Slide 2: how the benchmark is graded — four screenshots of the hold-out
+        explorer on one real assay (A0A247D711_LISMN), Random → Modulo →
+        Contiguous → Whole protein, with live same-position and 8 Å leakage.
+        Captioned as one assay, with the 95-assay means on a separate line
+  - [x] Slide 3: the method — network architecture, ablation cut, and how this
+        differs from PreMode and SSEmb
+  - [x] Slide 4: the matched-pair ablation per assay — 95 deltas per regime,
+        win rates and Wilcoxon p, not just two means; carries the re-scored
+        leaderboard finding (one-hot 0.602, 7th of 13 → 0.019) as a text line
+  - [x] Slide 5: the across-protein null, and the two ablations that rule out
+        the benign readings of it
+  - [x] Built as 17 physical slides, each adding one element, so clicking
+        through plays as a build (handout p.9). Footer numbers 1–5, not 1–17.
   - [x] Narration in the presenter notes, not on the slides
-  - [x] All four slides rendered and visually checked (Keynote → PDF)
-  - [ ] Read `video/video_script.md` aloud against a timer. It is written to
-        ~460 words for ~3:05; the script lists what to cut if you run long.
+  - [x] All 17 slides rendered and visually checked (Keynote → PDF); the four
+        explorer PNGs are asserted pixel-identical in size so nothing reflows
+        between build steps
+  - [ ] Read `video/video_script.md` aloud against a timer. **447 spoken
+        words: 2:58 at 150 wpm, 2:47 at 160.** The script lists cuts if you run
+        long and one addition if you run short.
   - [ ] Record. Introduce yourself at the start (the script opens with it).
         Use presenter view so the notes stay off the shared screen.
+
+      *The rank-flip slopegraph was cut when the deck was restructured; its
+      finding survives as the text line on slide 4. `fig_rankflip` and
+      `fig_split` were removed from `scripts/13_fig_slides.py` — recover them
+      from git history if the report wants the slopegraph as a figure.*
 - [ ] **Processed data to a Drive folder, and link it.** The repo deliberately
       excludes `data/`, `derived/embeddings/` and `derived/graphs/` as bulk or
       regenerable. Reviewers still need a path to them.
@@ -161,6 +181,15 @@ so explicitly — the two are easy to conflate.
 ---
 
 ## Done
+
+### 2026-12-18 — Deck rebuild and a rounding fix
+
+- [x] **Fixed the Table 3 rounding slip (`report/report.tex:324`).** The
+      ESM-2 + contacts LOGO mean is 0.31754 over seeds 0.3243 / 0.3203 /
+      0.3081, so the table now reads 0.318 and Δ +0.002, matching
+      `fig_slide_logo_*.png`. Recomputed with `_logo_mean` from
+      `scripts/13_fig_slides.py` against `derived/results/`; the no-edges
+      row (0.31559 → 0.316) was already right.
 
 ### 2026-12-13 — Phase I and the final report
 
