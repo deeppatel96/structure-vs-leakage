@@ -1,176 +1,214 @@
-# 3-minute video script
+# Video script — *Structure vs. leakage in variant effect prediction*
 
-**Deck:** `structure_vs_leakage_video.pptx` — 4 slides, figure-led. This script is
-also in each slide's **presenter notes**, so you can read it off the presenter
-display in Zoom and keep the slides themselves clean.
+Deep Patel · CS4762 Machine Learning for Functional Genomics
 
-**Length:** 482 spoken words — about 3:12 at 150 wpm, 3:00 at 160. That is at the
-limit, so two optional cuts are marked below. Time yourself once before recording.
+**5 logical slides · 17 physical build slides · 447 spoken words (~2:58 at 150 wpm, ~2:47 at 160).** The budget is 1 + 2N minutes for N = 1 student, so 3:00.
 
-**Requirement met:** self-introduction in the first sentence.
+Each physical slide adds one element and carries only its own line in the presenter notes, so what you read while recording is the words for what is on screen. Advance with the right arrow; every advance is a build, never a new topic.
+
+This file is generated from the deck's own notes. Edit narration in `video/build_deck.js`, rebuild, then regenerate — don't edit here.
 
 ---
 
-## Slide 1 — Random splits grade a model on variants it has already seen · ~42 s
+## Slide 1 of 5 — Most missense variants have never been measured
 
-> Hi, I'm Deep Patel. I asked whether 3D protein structure improves variant effect
-> prediction — and found you can't answer that until you fix how these models are
-> graded.
->
-> A deep mutational scanning assay — DMS — measures about nineteen substitutions at
-> every residue. Columns are residues, rows are substitutions, shaded cells are held
-> out.
->
-> Under a random split, almost every held-out variant has a sibling at the same
-> residue in training: 99.8% across all 95 assays. Hold out a contiguous stretch
-> instead and that drops to zero. Same data, same model — Spearman correlation falls
-> from 0.64 to 0.35.
+### Build 1/3 — *the uncertainty gap*
 
-*Advance on "from 0.64 to 0.35".*
+Hi, I'm Deep Patel. Most missense variants have no interpretation — in BRCA1, eighty-nine percent sit in ClinVar as uncertain. Prediction is how that gap closes.
 
-## Slide 2 — The same network, with and without the contact graph · ~75 s
+[~13 s]
 
-This is the long slide, and deliberately so: it is where you show you understand
-what each component is for, not just that you wired them together.
+1
 
-> The design is deliberately minimal — what I'm testing is the evaluation, not the
-> architecture.
->
-> ESM-2 is a protein language model trained on millions of unlabelled sequences. Its
-> per-residue embedding already encodes which amino acids evolution tolerates at each
-> position — it does an alignment's job without needing one. I freeze it and embed
-> each protein once, shared across all its variants, so 548,000 forward passes become
-> 76.
->
-> The graph is where structure enters. Nodes are residues; an edge joins any two
-> whose alpha carbons sit within 8 angstroms. Each edge carries the distance and the
-> sequence separation, so a backbone neighbour and a long-range contact at equal
-> distance look different. The GATv2 layers attend over those edges, so each residue
-> learns which of its contacts matter instead of averaging them. The head scores a
-> variant from three things: the context at its residue, a summary of the whole
-> protein, and the substitution itself.
->
-> On the right, how this differs from the two closest published models. Then I delete
-> the edges and change nothing else — that gap is what structure is worth.
+### Build 2/3 — *what DMS measures, and the data*
 
-*Point at the red dashed line on "delete the edges".*
+Deep mutational scanning measures them directly: about nineteen substitutions at every residue. ProteinGym collects ninety-five such assays — half a million variants, seventy-six proteins.
 
-**What each clause is doing, so you can defend it if asked:**
+[~12 s]
 
-| Component | Its job | Why that choice |
-|---|---|---|
-| ESM-2 650M, frozen | per-residue representation of what evolution tolerates at each position | replaces the MSA. Frozen because the question is what structure adds *on top of* sequence — fine-tuning it would confound the ablation |
-| 8 Å Cα contact graph | encodes which residues are physically near each other | a residue's micro-environment constrains substitutions regardless of alignment depth. Mean degree 9.02, against k = 20 in SSEmb |
-| Edge features (21-dim) | 16 Gaussian RBFs of distance, two sequence-separation terms, Cβ unit vector | without the separation terms the model can't distinguish a backbone neighbour from a long-range contact at the same distance — that distinction is what makes it 3D and not 1D |
-| 3 × GATv2 | attention over neighbours → a structural context vector per residue | attention lets a residue weight its contacts rather than mean-pool them. GATv2 over GAT because GAT's attention is static in the query |
-| MLP head | scores from (context at the mutated residue, pooled protein summary, substitution identity) | the substitution has to enter somewhere; here it enters at scoring time, not before message passing |
-| Embed once per protein | context computed once, reused by all that protein's variants | ~100× cheaper. Injecting the mutation first measured 9 s per optimiser step on an M1 Pro |
+2
 
-## Slide 3 — Most of the headline score is leakage, not skill · ~33 s
+### Build 3/3 — *what the assays measure*
 
-> Here is that pair, scored four ways, with less position leakage as you move right.
->
-> A random split looks excellent — 0.66. Contiguous splits give 0.43.
->
-> The last group is a split I built myself, because ProteinGym has none: I grouped
-> the 76 proteins into 65 homology groups by Smith–Waterman alignment and held out a
-> whole group, so the model meets a protein it has never seen. There it gets 0.41.
->
-> About a third of the random-split score isn't skill.
+Mostly organismal fitness and enzyme activity, all with AlphaFold structures.
 
-## Slide 4 — Structure only pays once the leak is closed · ~46 s
+[~6 s]
 
-> This is the part I didn't expect — just the gap between those two arms, split by
-> split.
->
-> Under a random split the contact graph is worth minus 0.002. Nothing. Under a
-> contiguous split the same graph in the same model is worth plus 0.030. Nothing
-> about the structure changed, only the chance to ignore it: where a model can
-> memorise a position's average effect, it never consults the fold.
->
-> But across proteins the graph is worth only 0.007, and three different ways of
-> wiring structure in all land within 0.02 of using none.
->
-> Structure helps interpolation, not transfer — and you can't see that until the leak
-> is closed. Code and results are in the repo. Thank you.
+3
+
+## Slide 2 of 5 — Random splits grade a model on variants it has already seen
+
+### Build 1/4 — *Random*
+
+One real assay. Columns are residues, rows the substituted amino acid, outlined cells the test set.
+
+Under a random split every test variant has a sibling at the same residue in training — the model has already seen that position mutated.
+
+[~16 s]
+
+4
+
+### Build 2/4 — *Modulo*
+
+ProteinGym's fix is to split by position. Same-residue leakage goes to zero — but every held-out residue still has a trained-on neighbour within eight ångströms. For a model built on that neighbourhood, the leak is total.
+
+[~15 s]
+
+5
+
+### Build 3/4 — *Contiguous*
+
+Hold out a contiguous stretch and spatial leakage finally drops — sixty-one percent here, fifty-nine across all ninety-five assays.
+
+[~8 s]
+
+6
+
+### Build 4/4 — *Whole protein*
+
+Hold out the whole protein and both go to zero. These percentages are one assay; the line underneath gives the 95-assay means.
+
+[~10 s]
+
+7
+
+## Slide 3 of 5 — The same network, with and without the contact graph
+
+### Build 1/4 — *sequence into ESM-2*
+
+The design is deliberately minimal — I'm testing the evaluation, not the architecture. ESM-2's embedding already encodes what evolution tolerates at each position.
+
+[~10 s]
+
+8
+
+### Build 2/4 — *structure into the contact graph*
+
+Structure enters here: nodes are residues, edges join alpha carbons within eight ångströms.
+
+[~6 s]
+
+9
+
+### Build 3/4 — *GATv2 and head*
+
+Attention lets each residue weigh its contacts rather than average them; the head then scores the variant.
+
+[~7 s]
+
+10
+
+### Build 4/4 — *the ablation cut*
+
+Then I delete the edges and change nothing else. That gap is what structure is worth. Top right, how this differs from PreMode and SSEmb.
+
+[~9 s. Point at the red dashed line]
+
+11
+
+## Slide 4 of 5 — Structure only pays once the leak is closed
+
+### Build 1/3 — *random*
+
+My two arms, graph against no edges, one dot per assay. Under a random split the graph is worth three thousandths — the dots straddle zero.
+
+[~10 s]
+
+12
+
+### Build 2/3 — *modulo*
+
+Close the same-position leak and the distribution shifts right: plus 0.022, winning on eighty-three percent of assays instead of sixty-two.
+
+[~9 s]
+
+13
+
+### Build 3/3 — *contiguous, and the leaderboard line*
+
+Contiguous, plus 0.026. Nothing about the structure changed — only the chance to ignore it. And not just my model: on ProteinGym's published numbers a plain one-hot encoding ranks seventh of thirteen under a random split, and last under contiguous.
+
+[~16 s. Slow down here]
+
+14
+
+## Slide 5 of 5 — Across unseen proteins, the graph adds nothing at all
+
+### Build 1/3 — *the three LOGO pairs*
+
+That was interpolation — held-out positions in a protein the model knows. For transfer I hold out whole homology groups. The graph is worth two thousandths.
+
+[~13 s]
+
+15
+
+### Build 2/3 — *two explanations ruled out*
+
+Both easy excuses fail. If ESM-2 already carried the structure, removing it should make the graph pay — instead it costs 0.018. The readout built to use the graph costs 0.009.
+
+[~13 s]
+
+16
+
+### Build 3/3 — *takeaway and repo*
+
+So structure helps a model reach held-out positions in a protein it knows, and doesn't help it transfer. Which way that comes out is a property of the evaluation. Thank you.
+
+[~12 s]
+
+17
 
 ---
 
 ## Delivery notes
 
-- **The sentence that has to land:** "the same graph in the same model is worth plus
-  0.030", on slide 4. Slow down there — it is the finding.
-- **Don't rush slide 1.** The 99.8% is what makes everything after it matter.
-- **Numbers as words:** "point six six", "point four three", "minus point zero zero
-  two", "plus point zero three". Say "minus", not "negative" — it's shorter.
-- **The amber NEW tags** mark the three contributions: the leakage measurement, the
-  matched-pair ablation, and the 65-group homology split. Don't read them aloud.
+- **Introduce yourself in the first four words.** The handout asks for it
+  explicitly, and it is already the opening of build 1.
+- **Slide 2 is the argument.** Four clicks through the hold-out explorer, every
+  one on a real assay. Don't rush builds 1 and 2 — the modulo step
+  (same-residue leakage 0%, 8 Å leakage 100%) is the most important beat in the
+  talk.
+- **Say "modulo" specifically** when you say spatial leakage is total. Under
+  contiguous it is 59%, not ~100%.
+- **The numbers on screen in slide 2 are one assay.** The grey line underneath
+  gives the 95-assay means. That gap is the point of the caption, not a
+  discrepancy — the explorer recomputes leakage from one protein's real folds,
+  and one protein is not the average.
+- Point at the red dashed ablation cut on slide 3's last build.
+- Slow down on slide 4's last two sentences; the one-hot result is the part an
+  audience remembers.
 
-### If you run long (≈15 s available)
+## If you run long
 
-- Slide 2: drop "so a backbone neighbour and a long-range contact at equal distance
-  look different" (−14 words).
-- Slide 4: drop "and three different ways of wiring structure in all land within 0.02
-  of using none" (−16 words).
+Cut, in this order:
 
-### If you run short
+1. Slide 3 build 3 (attention and head) — the diagram already carries it.
+2. Slide 1 build 3 (what the assays measure).
+3. Slide 2 build 3 (contiguous) — the figure still changes on screen.
 
-- Slide 3: add "that 0.66 would sit in the top quarter of the published ProteinGym
-  leaderboard".
-- Slide 4: add "This is the same mechanism Schreiber and colleagues found in
-  regulatory genomics, where sharing genomic loci between train and test lets a model
-  falsely appear to perform well."
+## If you run short
 
-### The comparison, in full — for peer review and questions
+Add on slide 4 build 3: *"Rank correlation between the random and contiguous
+leaderboards is 0.10 — fifty-four places of movement across thirteen methods."*
 
-The three bullets on slide 2 are the compressed version. If someone asks:
+## Where each claim comes from
 
-**PreMode** (Zhong et al., *Nat Commun* 16, 7189, 2025) is the closest published
-model: also a supervised graph attention network with ESM node features over
-AlphaFold structures.
+| Claim | Source |
+|---|---|
+| BRCA1 89.4% VUS (1,759 / 1,967); BRCA2 94.4% | published ClinVar analysis, cited on slide 1 |
+| 217 → 201 → 95 assays | funnel in `scripts/01_select_assays.py` |
+| 547,826 single variants · 76 proteins · median 4,960 | `DMS_substitutions.csv` over the 95 selected |
+| explorer: 87 residues, 1,653 variants, 372 contacts | `derived/graphs/A0A247D711_LISMN.npz` + the CV-fold CSV |
+| one-assay leakage 100/100, 0/100, 0/61.1, 0/0 | recomputed by `scripts/14_explorer_shots.py` |
+| 95-assay leakage 99.8% / 0% / 100% / 59% | `derived/logs/A5_leakage_full.log` |
+| Δ +0.003 / +0.022 / +0.026, win rates, Wilcoxon p | `derived/results/results_esm_{graph,noedge}_fullCV.json` |
+| one-hot 0.602 (7th of 13) → 0.019 | `derived/figures/leaderboard.csv`, `balanced_mean` |
+| LOGO 0.318 / 0.316 / +0.002, −0.018, −0.009 | `derived/results/*` — note `report.tex:324` still rounds this to 0.317 |
 
-1. **Mutation injection.** PreMode edits the mutated node *before* message passing,
-   so the substitution propagates through the graph. That needs one graph replica per
-   variant. I compute context once per protein and score afterwards — roughly two
-   orders of magnitude cheaper. The cost is that the substitution cannot propagate,
-   and I test that cost directly with a neighbour-readout ablation that lets the
-   substitution decide how its environment is read. It lands within 0.02 of the
-   edge-free model.
-2. **The split.** PreMode splits randomly 80/20 *within one gene*. That isn't an
-   error — the model is meant to be fine-tuned per gene, so the split matches the
-   deployment. It does mean its numbers answer a different question from mine.
-3. **Its own structure ablation is modest:** AUROC 0.932 → 0.913 without structure.
+## Rebuild
 
-**SSEmb** (Blaabjerg et al., *Nat Commun* 15, 9646, 2024) couples an MSA transformer
-to a GVP-GNN.
-
-4. **Zero-shot**, with no DMS labels in training, so its numbers are not directly
-   comparable to mine and shouldn't be quoted side by side.
-5. Its headline claim is that **structure helps most when the alignment is shallow** —
-   which is exactly what my MSA-depth stratification was built to test. My low-depth
-   bucket shows no such effect.
-6. **Graph density:** k = 20 nearest neighbours, against my 8 Å cutoff at mean degree
-   9.02.
-
-**What this model deliberately omits**, and why the gap to both is unsurprising: no
-MSA features, no side-chain geometry, no SE(3) equivariance, no pLDDT weighting, no
-co-evolution edges, no pretraining. 661,505 parameters. The minimalism is the point —
-it isolates what a plain contact graph adds *given* ESM-2.
-
----
-
-## Recording
-
-Zoom is easiest, per the handout. Face on camera is optional. Use presenter view so
-the notes stay off the shared screen.
-
-## Regenerating the figures
-
-`scripts/13_fig_slides.py` makes the three rendered figures; the two bar charts read
-`derived/figures/structure_delta.csv` rather than hard-coded numbers, so they cannot
-drift from the report.
-
-```bash
-python scripts/13_fig_slides.py derived/graphs derived/figures_slides
-node video/build_deck.js
+```sh
+python scripts/14_explorer_shots.py                                  # 4 explorer PNGs
+python scripts/13_fig_slides.py derived/graphs derived/figures_slides # the rest
+node video/build_deck.js                                             # the deck
 ```

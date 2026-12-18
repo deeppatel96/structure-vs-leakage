@@ -6,18 +6,23 @@ These are deliberately not the report figures. A slide figure has to read in
 about three seconds from across a room, so these are larger, sparser, and
 carry their own one-line annotation.
 
-Outputs (into <out_dir>):
-    fig_slide_split.png     the leakage cartoon: why a random split is easy
-    fig_slide_graph.png     a real 8 A C-alpha contact graph, for the
-                            architecture diagram on the method slide
-    fig_slide_regimes.png   both arms under all four splits
-    fig_slide_delta.png     what the contact graph is worth, split by split
+Several are written once per build step, so the deck can reveal them a piece
+at a time. Within a set the axes are fixed, so nothing moves between steps.
 
-The last two read derived/figures/structure_delta.csv, so the slide numbers
-cannot drift from the numbers in the report.
+Outputs (into <out_dir>):
+    fig_slide_datastrip.png     what the 95 assays measure            (slide 1)
+    fig_slide_graph.png         a real 8 A C-alpha contact graph      (slide 3)
+    fig_slide_paired_{1,2,3}.png  the 95 per-assay deltas, one regime per step
+                                  (slide 4)
+    fig_slide_logo_{1,2}.png      the leave-one-group-out ablation    (slide 5)
+
+Slide 2's four hold-out-explorer panels come from scripts/14_explorer_shots.py.
+
+Every number is read from derived/ -- leaderboard.csv, structure_delta.csv and
+the result JSONs -- so a slide cannot drift from the report.
 
 Usage:
-    python 13_fig_slides.py <graph_dir> <out_dir> [delta_csv]
+    python 13_fig_slides.py <graph_dir> <out_dir>
 """
 import os
 import sys
@@ -42,59 +47,6 @@ plt.rcParams.update({
     "savefig.facecolor": "white",
     "axes.facecolor": "white",
 })
-
-
-def fig_split(out_path):
-    """Residue x substitution grid, shaded by train/test, under two splits."""
-    rng = np.random.default_rng(0)
-    n_pos, n_sub = 48, 19
-
-    random_test = rng.random((n_sub, n_pos)) < 0.2
-    contiguous_test = np.zeros((n_sub, n_pos), dtype=bool)
-    contiguous_test[:, 19:29] = True       # one held-out stretch, ~20%
-
-    panels = [
-        (random_test, "Random split",
-         "Every held-out variant has siblings\nat the same residue in training",
-         "99.8%", CLAY),
-        (contiguous_test, "Contiguous split",
-         "A whole stretch of the protein is\nheld out, siblings and all",
-         "0%", TEAL),
-    ]
-
-    fig, axes = plt.subplots(2, 1, figsize=(10.0, 4.3), dpi=300)
-    for ax, (mask, title, caption, pct, colour) in zip(axes, panels):
-        img = np.zeros(mask.shape + (3,))
-        img[...] = np.array([0.863, 0.894, 0.925])          # PALE = train
-        rgb = tuple(int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5))
-        img[mask] = rgb                                      # test
-        ax.imshow(img, aspect="auto", interpolation="nearest")
-
-        for s in ax.spines.values():
-            s.set_visible(False)
-        ax.set_xticks([])
-        ax.set_yticks([])
-        ax.set_title(title, loc="left", fontsize=15, fontweight="bold",
-                     color=NAVY, pad=8)
-        ax.set_ylabel("19 substitutions", fontsize=10, color=MUTED, labelpad=6)
-
-        ax.text(1.03, 0.99, "test variants with a sibling in training",
-                transform=ax.transAxes, fontsize=9.5, color=MUTED,
-                va="top", ha="left")
-        ax.text(1.03, 0.66, pct, transform=ax.transAxes, fontsize=30,
-                fontweight="bold", color=colour, va="center", ha="left")
-        ax.text(1.03, 0.18, caption, transform=ax.transAxes, fontsize=10.5,
-                color=MUTED, va="center", ha="left", linespacing=1.4)
-
-    axes[1].set_xlabel("residue position along the protein",
-                       fontsize=10, color=MUTED, labelpad=6)
-
-    fig.text(0.068, 0.012, "shaded = held out for testing",
-             fontsize=9.5, color=MUTED, ha="left")
-    fig.subplots_adjust(left=0.068, right=0.665, top=0.91, bottom=0.115, hspace=0.62)
-    fig.savefig(out_path, dpi=300, facecolor="white")
-    plt.close(fig)
-    print("wrote", out_path)
 
 
 def fig_graph(graph_dir, out_path, name="DYR_ECOLI"):
@@ -138,6 +90,12 @@ def fig_graph(graph_dir, out_path, name="DYR_ECOLI"):
     print("wrote", out_path, f"({len(ca)} residues, {keep.sum()} contacts)")
 
 
+
+# --------------------------------------------------------------------------
+# Results figures. Every number below is read from derived/, never typed in,
+# so a slide cannot drift from the report.
+# --------------------------------------------------------------------------
+
 REGIME_LABEL = {
     "random": "Random",
     "modulo": "Modulo",
@@ -145,14 +103,11 @@ REGIME_LABEL = {
     "LOGO": "Unseen protein",
 }
 
-
-def read_deltas(csv_path):
-    import csv as _csv
-    rows = {}
-    with open(csv_path) as fh:
-        for r in _csv.DictReader(fh):
-            rows[r["regime"]] = r
-    return rows
+FOLD_KEY = {
+    "random": "fold_random_5",
+    "modulo": "fold_modulo_5",
+    "contiguous": "fold_contiguous_5",
+}
 
 
 def _bare(ax):
@@ -164,86 +119,280 @@ def _bare(ax):
     ax.xaxis.grid(False)
 
 
-def fig_regimes(rows, out_path):
-    """Both arms, all four splits -- the leakage collapse."""
-    order = ["random", "modulo", "contiguous", "LOGO"]
-    graph = [float(rows[k]["graph"]) for k in order]
-    noedge = [float(rows[k]["noedge"]) for k in order]
-    x = np.arange(len(order))
-    w = 0.36
+def _load(path):
+    import json
+    with open(path) as fh:
+        return json.load(fh)
 
-    fig, ax = plt.subplots(figsize=(11.6, 4.5), dpi=300)
-    b1 = ax.bar(x - w / 2, graph, w, color=TEAL, label="with contact graph", zorder=3)
-    b2 = ax.bar(x + w / 2, noedge, w, color=PALE, label="no edges", zorder=3)
-    for bars in (b1, b2):
-        ax.bar_label(bars, fmt="%.3f", fontsize=11, color=INK, padding=4)
 
-    _bare(ax)
-    ax.set_xticks(x)
-    ax.set_xticklabels([REGIME_LABEL[k] for k in order], fontsize=15, color=NAVY)
-    ax.set_ylim(0, 0.78)
-    ax.set_yticks([0, 0.2, 0.4, 0.6])
-    ax.set_ylabel("Spearman correlation", fontsize=11.5, color=MUTED, labelpad=8)
-    leg = ax.legend(frameon=False, fontsize=12.5, loc="upper right",
-                    bbox_to_anchor=(1.0, 1.12), ncol=2, handlelength=1.2)
+# --------------------------------------------------------------------------
+# Slide 1: what the 95 assays are
+# --------------------------------------------------------------------------
+
+def fig_datastrip(selected_path, reference_csv, out_path):
+    """One slim stacked bar: what kind of experiment the 95 assays are."""
+    import csv as _csv
+    import re as _re
+    from collections import Counter
+
+    _csv.field_size_limit(10_000_000)
+    ids = []
+    with open(selected_path, encoding="utf-8") as fh:
+        for line in fh:
+            if line.strip():
+                ids.append(line.rstrip("\n").split("\t")[0])
+
+    ref = {}
+    with open(reference_csv, encoding="utf-8") as fh:
+        for r in _csv.DictReader(fh):
+            ref[r["DMS_id"]] = r
+
+    kinds = Counter(ref[i]["coarse_selection_type"].strip() for i in ids)
+    items = sorted(kinds.items(), key=lambda kv: -kv[1])
+    total = sum(v for _, v in items)
+
+    shades = [TEAL, "#3E8FAC", "#6FAEC4", "#A3CBD9", PALE]
+    fig, ax = plt.subplots(figsize=(4.6, 0.46), dpi=400)
+    left, small = 0.0, []
+    for (label, v), col in zip(items, shades):
+        ax.barh(0, v, left=left, height=0.56, color=col, linewidth=0)
+        pretty = _re.sub(r"(?<=[a-z])(?=[A-Z])", " ",
+                         label.replace("_", " ")).capitalize()
+        if v / total > 0.09:
+            ax.text(left + v / 2, 0, f"{pretty}  {v}", ha="center",
+                    va="center", fontsize=6.4, color="white",
+                    fontweight="bold")
+        else:
+            small.append(f"{pretty.lower()} {v}")
+        left += v
+
+    ax.set_xlim(0, total)
+    ax.set_ylim(-0.33, 0.33)
+    ax.axis("off")
+    fig.subplots_adjust(left=0.004, right=0.996, top=0.98, bottom=0.02)
+    fig.savefig(out_path, dpi=300, transparent=True)
+    plt.close(fig)
+    print("wrote", out_path, dict(items))
+    return dict(items)
+
+
+# --------------------------------------------------------------------------
+# Slide 3: the published leaderboard, reshuffled by the split
+# --------------------------------------------------------------------------
+
+def fig_paired(graph_json, noedge_json, out_path, delta_csv=None,
+               step=3):
+    """95 per-assay deltas per regime: is the gain bigger than the noise?"""
+    import statistics
+    from scipy.stats import wilcoxon
+
+    g, n = _load(graph_json), _load(noedge_json)
+    order = ["random", "modulo", "contiguous"]
+    rng = np.random.default_rng(1)
+
+    balanced = {}
+    if delta_csv:
+        import csv as _csv
+        with open(delta_csv) as fh:
+            for r in _csv.DictReader(fh):
+                if r["delta_balanced"]:
+                    balanced[r["regime"]] = float(r["delta_balanced"])
+
+    # fix the x range across every build step from the full data, or the axis
+    # would rescale between steps and the dots would appear to jump
+    alld = []
+    for reg in order:
+        k = FOLD_KEY[reg]
+        pg, pn = g[k]["per_assay"], n[k]["per_assay"]
+        alld += [pg[a] - pn[a] for a in sorted(set(pg) & set(pn))]
+    lo, hi = min(alld), max(alld)
+    pad = 0.055 * (hi - lo)
+
+    fig, axes = plt.subplots(3, 1, figsize=(10.6, 4.9), dpi=300, sharex=True)
+    axes[0].set_xlim(lo - pad, hi + pad)
+    stats = {}
+    for row, (ax, reg) in enumerate(zip(axes, order), 1):
+        shown = row <= step
+        k = FOLD_KEY[reg]
+        pg, pn = g[k]["per_assay"], n[k]["per_assay"]
+        keys = sorted(set(pg) & set(pn))
+        d = np.array([pg[a] - pn[a] for a in keys])
+        mean = float(d.mean())
+        wins = int((d > 0).sum())
+        _, p = wilcoxon(d)
+        stats[reg] = (mean, wins, len(d), p)
+
+        pct = 100 * wins / len(d)
+        if shown:
+            y = rng.normal(0, 0.085, len(d))
+            ax.axvline(0, color="#C3CEDA", lw=1.3, zorder=1)
+            ax.scatter(d[d <= 0], y[d <= 0], s=26, color=CLAY, alpha=0.55,
+                       linewidths=0, zorder=2)
+            ax.scatter(d[d > 0], y[d > 0], s=26, color=TEAL, alpha=0.55,
+                       linewidths=0, zorder=2)
+            ax.plot([mean, mean], [-0.42, 0.42], color=NAVY, lw=2.6, zorder=4,
+                    solid_capstyle="round")
+            ax.text(mean, 0.60, f"{mean:+.3f}", ha="center", va="bottom",
+                    fontsize=12.5, fontweight="bold", color=NAVY)
+
+            ax.text(-0.012, 0.5, REGIME_LABEL[reg], transform=ax.transAxes,
+                    ha="right", va="center", fontsize=13.5, color=NAVY,
+                    fontweight="bold")
+            ax.text(1.013, 0.66, f"graph wins {wins}/{len(d)}",
+                    transform=ax.transAxes, ha="left", va="center",
+                    fontsize=10.5, color=INK)
+            ax.text(1.013, 0.34, f"{pct:.0f}%", transform=ax.transAxes,
+                    ha="left", va="center", fontsize=15, fontweight="bold",
+                    color=TEAL if pct >= 75 else MUTED)
+            exp = int(np.floor(np.log10(p)))
+            ax.text(1.013, 0.03, f"p = {p / 10 ** exp:.0f}e{exp}",
+                    transform=ax.transAxes, ha="left", va="center",
+                    fontsize=9.5, color=MUTED)
+
+        ax.set_ylim(-0.75, 0.95)
+        ax.set_yticks([])
+        for s in ax.spines.values():
+            s.set_visible(False)
+        ax.tick_params(length=0, labelcolor=MUTED, labelsize=11)
+
+    axes[-1].set_xlabel(
+        "per-assay change in Spearman from adding the contact graph   "
+        "(one dot = one assay, plain mean)",
+        fontsize=10.5, color=MUTED, labelpad=8)
+
+    if balanced and step >= 3:
+        note = "type-balanced means, as in the report:  " + "   ".join(
+            f"{REGIME_LABEL[r].lower()} {balanced[r]:+.3f}" for r in order
+            if r in balanced)
+        fig.text(0.088, 0.012, note, fontsize=9, color=MUTED, ha="left")
+
+    fig.subplots_adjust(left=0.135, right=0.845, top=0.965, bottom=0.175,
+                        hspace=0.18)
+    fig.savefig(out_path, dpi=300, facecolor="white")
+    plt.close(fig)
+    for r, (m, w, nn, p) in stats.items():
+        print(f"wrote {out_path} | {r}: mean {m:+.4f} wins {w}/{nn} p={p:.2e}")
+    return stats
+
+
+# --------------------------------------------------------------------------
+# Slide 5: across unseen proteins, and why the null is not a boring null
+# --------------------------------------------------------------------------
+
+LOGO_ARMS = [
+    ("ESM-2 (1280-d)\nnode features",
+     ["results_gat_subset.json",
+      "results_gat_subset_seed1.json",
+      "results_esm_graph_subset_seed2.json"],
+     ["results_mlp_nostruct_subset.json",
+      "results_mlp_nostruct_subset_seed1.json",
+      "results_esm_noedge_subset_seed2.json"],
+     None),
+    ("One-hot (20-d)\nnode features",
+     ["results_onehot_graph_subset.json"],
+     ["results_onehot_noedge_subset.json"],
+     "graph is the only\ncontext there is"),
+    ("ESM-2 + mutation-\nconditioned readout",
+     ["results_esm_graph_envattn_subset.json",
+      "results_esm_graph_envattn_subset_seed1.json",
+      "results_esm_graph_envattn_subset_seed2.json"],
+     ["results_esm_noedge_envattn_subset.json"],
+     "built to use\nthe graph"),
+]
+
+
+def _logo_mean(results_dir, files):
+    import statistics
+    vals = [_load(os.path.join(results_dir, f))["logo"]["mean"] for f in files]
+    sd = statistics.stdev(vals) if len(vals) > 2 else None
+    return float(np.mean(vals)), sd, len(vals)
+
+
+def fig_logo(results_dir, out_path, step=2):
+    """Leave-one-group-out ablation: the graph never helps across proteins."""
+    labels, gm, gs, nm, ns, notes = [], [], [], [], [], []
+    for label, gfiles, nfiles, note in LOGO_ARMS:
+        a, asd, _ = _logo_mean(results_dir, gfiles)
+        b, bsd, _ = _logo_mean(results_dir, nfiles)
+        labels.append(label)
+        gm.append(a); gs.append(asd or 0.0)
+        nm.append(b); ns.append(bsd or 0.0)
+        notes.append(note)
+
+    y = np.arange(len(labels))[::-1].astype(float)
+    h = 0.3
+    fig, ax = plt.subplots(figsize=(9.4, 4.3), dpi=300)
+
+    ax.barh(y + h / 2 + 0.015, gm, h, xerr=gs, color=TEAL,
+            label="with 8 Å contact graph", zorder=3,
+            error_kw=dict(ecolor="#4A5A6D", lw=1.3, capsize=3))
+    ax.barh(y - h / 2 - 0.015, nm, h, xerr=ns, color=PALE,
+            label="no edges", zorder=3,
+            error_kw=dict(ecolor="#8D9BAA", lw=1.3, capsize=3))
+
+    for yi, a, b, note in zip(y, gm, nm, notes):
+        ax.text(a + 0.012, yi + h / 2 + 0.015, f"{a:.3f}", va="center",
+                fontsize=11, color=INK)
+        ax.text(b + 0.012, yi - h / 2 - 0.015, f"{b:.3f}", va="center",
+                fontsize=11, color=INK)
+        d = a - b
+        col = CLAY if d < 0 else MUTED
+        ax.text(0.405, yi, f"{d:+.3f}", va="center", ha="left",
+                fontsize=15, fontweight="bold", color=col)
+        if note and step >= 2:
+            ax.text(0.478, yi, note, va="center", ha="left", fontsize=9.5,
+                    color=MUTED, linespacing=1.35, style="italic")
+
+    ax.text(0.405, y[0] + 0.34, "what the\ngraph adds", va="bottom",
+            ha="left", fontsize=10, color=MUTED, linespacing=1.3)
+
+    for s in ax.spines.values():
+        s.set_visible(False)
+    ax.set_yticks(y)
+    ax.set_yticklabels(labels, fontsize=11.5, color=NAVY, linespacing=1.4)
+    ax.set_xlim(0, 0.60)
+    ax.set_xticks([0.0, 0.1, 0.2, 0.3])
+    ax.tick_params(length=0, labelcolor=MUTED, labelsize=10.5)
+    ax.set_axisbelow(True)
+    ax.xaxis.grid(True, color="#EEF2F6", linewidth=1)
+    ax.yaxis.grid(False)
+    ax.set_xlabel("Spearman correlation, leave-one-group-out over 65 homology "
+                  "groups   (bars: s.d. over 3 seeds)",
+                  fontsize=10, color=MUTED, labelpad=8)
+    leg = ax.legend(frameon=False, fontsize=11, loc="lower left",
+                    bbox_to_anchor=(0.0, 1.005), ncol=2, handlelength=1.3)
     for t in leg.get_texts():
         t.set_color(INK)
 
-    ax.annotate("", xy=(3.42, -0.135), xytext=(-0.42, -0.135),
-                xycoords=("data", "axes fraction"),
-                arrowprops=dict(arrowstyle="-|>", color="#A9B6C4", lw=1.6))
-    ax.text(1.5, -0.185, "less position leakage", transform=ax.get_xaxis_transform(),
-            ha="center", va="top", fontsize=11.5, color=MUTED, style="italic")
-
-    fig.subplots_adjust(left=0.065, right=0.985, top=0.88, bottom=0.185)
+    fig.subplots_adjust(left=0.205, right=0.995, top=0.875, bottom=0.165)
     fig.savefig(out_path, dpi=300, facecolor="white")
     plt.close(fig)
-    print("wrote", out_path)
-
-
-def fig_delta(rows, out_path):
-    """What the contact graph is worth, split by split."""
-    order = ["random", "modulo", "contiguous", "LOGO"]
-    # the balanced delta is ProteinGym's own averaging convention; LOGO has no
-    # type-balanced figure, so fall back to the plain mean there
-    vals = []
-    for k in order:
-        b = rows[k]["delta_balanced"]
-        vals.append(float(b) if b else float(rows[k]["delta_plain"]))
-    colours = [CLAY, TEAL, TEAL, "#A9B6C4"]
-    x = np.arange(len(order))
-
-    fig, ax = plt.subplots(figsize=(7.4, 4.4), dpi=300)
-    bars = ax.bar(x, vals, 0.58, color=colours, zorder=3)
-    for xi, v in zip(x, vals):
-        ax.text(xi, v + (0.0016 if v >= 0 else -0.0016), f"{v:+.3f}",
-                ha="center", va="bottom" if v >= 0 else "top",
-                fontsize=13, fontweight="bold",
-                color=CLAY if v < 0 else INK)
-
-    _bare(ax)
-    ax.axhline(0, color="#A9B6C4", linewidth=1.2, zorder=4)
-    ax.set_xticks(x)
-    ax.set_xticklabels([REGIME_LABEL[k] for k in order], fontsize=12.5, color=NAVY)
-    ax.set_ylim(-0.009, 0.039)
-    ax.set_yticks([0.0, 0.01, 0.02, 0.03])
-    ax.set_ylabel("gain in Spearman from the graph", fontsize=11.5,
-                  color=MUTED, labelpad=8)
-
-    fig.subplots_adjust(left=0.135, right=0.985, top=0.95, bottom=0.115)
-    fig.savefig(out_path, dpi=300, facecolor="white")
-    plt.close(fig)
-    print("wrote", out_path)
+    for lab, a, b in zip(labels, gm, nm):
+        print(f"wrote {out_path} | {lab.splitlines()[0]}: "
+              f"{a:.4f} vs {b:.4f} -> {a - b:+.4f}")
 
 
 if __name__ == "__main__":
     graph_dir = sys.argv[1] if len(sys.argv) > 1 else "derived/graphs"
     out_dir = sys.argv[2] if len(sys.argv) > 2 else "derived/figures_slides"
-    delta_csv = (sys.argv[3] if len(sys.argv) > 3
-                 else "derived/figures/structure_delta.csv")
     os.makedirs(out_dir, exist_ok=True)
-    fig_split(os.path.join(out_dir, "fig_slide_split.png"))
-    fig_graph(graph_dir, os.path.join(out_dir, "fig_slide_graph.png"))
-    rows = read_deltas(delta_csv)
-    fig_regimes(rows, os.path.join(out_dir, "fig_slide_regimes.png"))
-    fig_delta(rows, os.path.join(out_dir, "fig_slide_delta.png"))
+
+    FIG = "derived/figures"
+    RES = "derived/results"
+    out = lambda n: os.path.join(out_dir, n)
+
+    # slide 1
+    fig_datastrip("scripts/selected_assays_full.txt",
+                  "data/proteingym_repo/reference_files/DMS_substitutions.csv",
+                  out("fig_slide_datastrip.png"))
+    # slide 3 -- the model
+    fig_graph(graph_dir, out("fig_slide_graph.png"))
+    # slide 4 -- three build steps
+    for k in (1, 2, 3):
+        fig_paired(os.path.join(RES, "results_esm_graph_fullCV.json"),
+                   os.path.join(RES, "results_esm_noedge_fullCV.json"),
+                   out("fig_slide_paired_%d.png" % k),
+                   delta_csv=os.path.join(FIG, "structure_delta.csv"), step=k)
+    # slide 5 -- two build steps (LOGO)
+    for k in (1, 2):
+        fig_logo(RES, out("fig_slide_logo_%d.png" % k), step=k)
