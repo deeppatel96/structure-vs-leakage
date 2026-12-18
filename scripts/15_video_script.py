@@ -1,0 +1,126 @@
+"""
+Regenerates video/video_script.md from the deck's own presenter notes.
+
+The deck is the source of truth for narration: edit the notes in
+video/build_deck.js, rebuild the .pptx, then run this. Counting spoken words
+from the JavaScript source instead gives the wrong answer -- it misses the
+notes-page number field and the bracketed stage directions.
+
+    node video/build_deck.js
+    python3 scripts/15_video_script.py        # run from the repo root
+
+SLIDES and STEPS below must match build_deck.js's logical() calls.
+"""
+import re, zipfile
+from xml.etree import ElementTree as ET
+
+z = zipfile.ZipFile("video/structure_vs_leakage_video.pptx")
+ns = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+names = sorted([n for n in z.namelist() if re.match(r"ppt/notesSlides/notesSlide\d+\.xml$", n)],
+               key=lambda n: int(re.search(r"(\d+)", n.split("/")[-1]).group(1)))
+notes = []
+for n in names:
+    paras = []
+    for pEl in ET.fromstring(z.read(n)).iter(ns + "p"):
+        t = "".join(e.text or "" for e in pEl.iter(ns + "t")).strip()
+        if t and not re.fullmatch(r"\d+(\s*/\s*\d+)?", t):
+            paras.append(t)
+    notes.append("\n\n".join(paras))
+
+SLIDES = [
+    (1, "Most missense variants have never been measured", 3),
+    (2, "Random splits grade a model on variants it has already seen", 4),
+    (3, "The same network, with and without the contact graph", 4),
+    (4, "Structure’s value is a property of the split", 5),
+]
+STEPS = {
+    1: ["the uncertainty gap", "what DMS measures, and the data", "what the assays measure"],
+    2: ["Random", "Modulo", "Contiguous", "Whole protein"],
+    3: ["sequence into ESM-2", "structure into the contact graph", "GATv2 and head", "the ablation cut"],
+    4: ["random", "modulo", "contiguous, and the leaderboard line",
+        "across whole proteins", "the two explanations, and the close"],
+}
+spoken = sum(len(re.sub(r"\[[^\]]*\]", "", n).split()) for n in notes)
+
+o = []
+o.append("# Video script — *Structure vs. leakage in variant effect prediction*\n")
+o.append("Deep Patel · CS4762 Machine Learning for Functional Genomics\n")
+o.append("**4 logical slides · %d physical build slides · %d spoken words "
+         "(~%d:%02d at 150 wpm, ~%d:%02d at 160).** The budget is 1 + 2N minutes for "
+         "N = 1 student, so 3:00.\n" % (len(notes), spoken, spoken // 150,
+         round(spoken % 150 / 150 * 60), spoken // 160, round(spoken % 160 / 160 * 60)))
+o.append("Each physical slide adds one element and carries only its own line in "
+         "the presenter notes, so what you read while recording is the words for "
+         "what is on screen. Advance with the right arrow; every advance is a "
+         "build, never a new topic.\n")
+o.append("This file is generated from the deck's own notes. Edit narration in "
+         "`video/build_deck.js`, rebuild, then regenerate — don't edit here.\n")
+o.append("---\n")
+k = 0
+for num, title, nsteps in SLIDES:
+    o.append("## Slide %d of 4 — %s\n" % (num, title))
+    for i in range(nsteps):
+        o.append("### Build %d/%d — *%s*\n" % (i + 1, nsteps, STEPS[num][i]))
+        o.append(notes[k] + "\n")
+        k += 1
+o.append("---\n")
+o.append("""## Delivery notes
+
+- **Introduce yourself in the first four words.** The handout asks for it
+  explicitly, and it is already the opening of build 1.
+- **Slide 2 is the argument.** Four clicks through the hold-out explorer, every
+  one on a real assay. Don't rush builds 1 and 2 — the modulo step
+  (same-residue leakage 0%, 8 Å leakage 100%) is the most important beat in the
+  talk.
+- **Say "modulo" specifically** when you say spatial leakage is total. Under
+  contiguous it is 59%, not ~100%.
+- **The numbers on screen in slide 2 are one assay.** The grey line underneath
+  gives the 95-assay means. That gap is the point of the caption, not a
+  discrepancy — the explorer recomputes leakage from one protein's real folds,
+  and one protein is not the average.
+- Point at the red dashed ablation cut on slide 3's last build.
+- Slow down on slide 4 build 3; the one-hot result is the part an audience
+  remembers.
+- **Slide 4 changes figure between builds 3 and 4** — per-assay strips give way
+  to the leave-one-group-out bars. Mark the turn out loud: that is the move
+  from interpolation to transfer, and it is the last idea in the talk.
+
+## If you run long
+
+Cut, in this order:
+
+1. Slide 3 build 3 (attention and head) — the diagram already carries it.
+2. Slide 1 build 3 (what the assays measure).
+3. Slide 2 build 3 (contiguous) — the figure still changes on screen.
+4. On slide 4 build 5, drop the mutation-conditioned-readout sentence and keep
+   the ESM-2 one.
+
+## If you run short
+
+Add on slide 4 build 3: *"Rank correlation between the random and contiguous
+leaderboards is 0.10 — fifty-four places of movement across thirteen methods."*
+
+## Where each claim comes from
+
+| Claim | Source |
+|---|---|
+| BRCA1 89.4% VUS (1,759 / 1,967); BRCA2 94.4% | published ClinVar analysis, cited on slide 1 |
+| 217 → 201 → 95 assays | funnel in `scripts/01_select_assays.py` |
+| 547,826 single variants · 76 proteins · median 4,960 | `DMS_substitutions.csv` over the 95 selected |
+| explorer: 87 residues, 1,653 variants, 372 contacts | `derived/graphs/A0A247D711_LISMN.npz` + the CV-fold CSV |
+| one-assay leakage 100/100, 0/100, 0/61.1, 0/0 | recomputed by `scripts/14_explorer_shots.py` |
+| 95-assay leakage 99.8% / 0% / 100% / 59% | `derived/logs/A5_leakage_full.log` |
+| Δ +0.003 / +0.022 / +0.026, win rates, Wilcoxon p | `derived/results/results_esm_{graph,noedge}_fullCV.json` |
+| one-hot 0.602 (7th of 13) → 0.019 | `derived/figures/leaderboard.csv`, `balanced_mean` |
+| LOGO 0.318 / 0.316 / +0.002, −0.018, −0.009 | `derived/results/*` — note `report.tex:324` still rounds this to 0.317 |
+
+## Rebuild
+
+```sh
+python scripts/14_explorer_shots.py                                  # 4 explorer PNGs
+python scripts/13_fig_slides.py derived/graphs derived/figures_slides # the rest
+node video/build_deck.js                                             # the deck
+```
+""")
+open("video/video_script.md", "w").write("\n".join(o))
+print("wrote video/video_script.md — %d spoken words, %d build slides" % (spoken, len(notes)))

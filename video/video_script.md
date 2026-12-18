@@ -2,7 +2,7 @@
 
 Deep Patel · CS4762 Machine Learning for Functional Genomics
 
-**5 logical slides · 17 physical build slides · 447 spoken words (~2:58 at 150 wpm, ~2:47 at 160).** The budget is 1 + 2N minutes for N = 1 student, so 3:00.
+**4 logical slides · 16 physical build slides · 448 spoken words (~2:59 at 150 wpm, ~2:48 at 160).** The budget is 1 + 2N minutes for N = 1 student, so 3:00.
 
 Each physical slide adds one element and carries only its own line in the presenter notes, so what you read while recording is the words for what is on screen. Advance with the right arrow; every advance is a build, never a new topic.
 
@@ -10,7 +10,7 @@ This file is generated from the deck's own notes. Edit narration in `video/build
 
 ---
 
-## Slide 1 of 5 — Most missense variants have never been measured
+## Slide 1 of 4 — Most missense variants have never been measured
 
 ### Build 1/3 — *the uncertainty gap*
 
@@ -18,35 +18,27 @@ Hi, I'm Deep Patel. Most missense variants have no interpretation — in BRCA1, 
 
 [~13 s]
 
-1
-
 ### Build 2/3 — *what DMS measures, and the data*
 
 Deep mutational scanning measures them directly: about nineteen substitutions at every residue. ProteinGym collects ninety-five such assays — half a million variants, seventy-six proteins.
 
 [~12 s]
 
-2
-
 ### Build 3/3 — *what the assays measure*
 
-Mostly organismal fitness and enzyme activity, all with AlphaFold structures.
+Mostly organismal fitness and enzyme activity. Ninety-five of ProteinGym's two hundred seventeen survive my length and size filters.
 
-[~6 s]
+[~7 s]
 
-3
-
-## Slide 2 of 5 — Random splits grade a model on variants it has already seen
+## Slide 2 of 4 — Random splits grade a model on variants it has already seen
 
 ### Build 1/4 — *Random*
 
 One real assay. Columns are residues, rows the substituted amino acid, outlined cells the test set.
 
-Under a random split every test variant has a sibling at the same residue in training — the model has already seen that position mutated.
+Under a random split, every test variant has a sibling at the same residue in training — that position is already seen.
 
-[~16 s]
-
-4
+[~14 s]
 
 ### Build 2/4 — *Modulo*
 
@@ -54,15 +46,11 @@ ProteinGym's fix is to split by position. Same-residue leakage goes to zero — 
 
 [~15 s]
 
-5
-
 ### Build 3/4 — *Contiguous*
 
 Hold out a contiguous stretch and spatial leakage finally drops — sixty-one percent here, fifty-nine across all ninety-five assays.
 
 [~8 s]
-
-6
 
 ### Build 4/4 — *Whole protein*
 
@@ -70,9 +58,7 @@ Hold out the whole protein and both go to zero. These percentages are one assay;
 
 [~10 s]
 
-7
-
-## Slide 3 of 5 — The same network, with and without the contact graph
+## Slide 3 of 4 — The same network, with and without the contact graph
 
 ### Build 1/4 — *sequence into ESM-2*
 
@@ -80,23 +66,17 @@ The design is deliberately minimal — I'm testing the evaluation, not the archi
 
 [~10 s]
 
-8
-
 ### Build 2/4 — *structure into the contact graph*
 
 Structure enters here: nodes are residues, edges join alpha carbons within eight ångströms.
 
 [~6 s]
 
-9
-
 ### Build 3/4 — *GATv2 and head*
 
-Attention lets each residue weigh its contacts rather than average them; the head then scores the variant.
+Attention lets each residue weigh its contacts rather than average them. The head scores the variant, and I grade each assay by Spearman correlation.
 
-[~7 s]
-
-10
+[~9 s]
 
 ### Build 4/4 — *the ablation cut*
 
@@ -104,59 +84,37 @@ Then I delete the edges and change nothing else. That gap is what structure is w
 
 [~9 s. Point at the red dashed line]
 
-11
+## Slide 4 of 4 — Structure’s value is a property of the split
 
-## Slide 4 of 5 — Structure only pays once the leak is closed
+### Build 1/5 — *random*
 
-### Build 1/3 — *random*
+My two arms, graph against no edges, one dot per assay. Under a random split the graph is worth three thousandths of a Spearman correlation — the dots straddle zero.
 
-My two arms, graph against no edges, one dot per assay. Under a random split the graph is worth three thousandths — the dots straddle zero.
+[~11 s]
 
-[~10 s]
-
-12
-
-### Build 2/3 — *modulo*
+### Build 2/5 — *modulo*
 
 Close the same-position leak and the distribution shifts right: plus 0.022, winning on eighty-three percent of assays instead of sixty-two.
 
 [~9 s]
 
-13
+### Build 3/5 — *contiguous, and the leaderboard line*
 
-### Build 3/3 — *contiguous, and the leaderboard line*
+Contiguous, plus 0.026. Nothing about the structure changed — only the chance to ignore it. Not just my model: on ProteinGym's published numbers, plain one-hot ranks seventh of thirteen under a random split and last under contiguous.
 
-Contiguous, plus 0.026. Nothing about the structure changed — only the chance to ignore it. And not just my model: on ProteinGym's published numbers a plain one-hot encoding ranks seventh of thirteen under a random split, and last under contiguous.
+[~14 s. Slow down here]
 
-[~16 s. Slow down here]
+### Build 4/5 — *across whole proteins*
 
-14
+All of that was interpolation — held-out positions in a protein the model knows. For transfer I hold out whole homology groups. The graph is worth two thousandths.
 
-## Slide 5 of 5 — Across unseen proteins, the graph adds nothing at all
+[~11 s]
 
-### Build 1/3 — *the three LOGO pairs*
+### Build 5/5 — *the two explanations, and the close*
 
-That was interpolation — held-out positions in a protein the model knows. For transfer I hold out whole homology groups. The graph is worth two thousandths.
+Two easy explanations both fail. If ESM-2 already carried the structure, removing it should make the graph pay — instead it costs 0.018. If the architecture couldn't use it, the mutation-conditioned readout should rescue it — it costs 0.009. So structure helps a model reach held-out positions, and does nothing for transfer. Which way it comes out is a property of the split. Thank you.
 
-[~13 s]
-
-15
-
-### Build 2/3 — *two explanations ruled out*
-
-Both easy excuses fail. If ESM-2 already carried the structure, removing it should make the graph pay — instead it costs 0.018. The readout built to use the graph costs 0.009.
-
-[~13 s]
-
-16
-
-### Build 3/3 — *takeaway and repo*
-
-So structure helps a model reach held-out positions in a protein it knows, and doesn't help it transfer. Which way that comes out is a property of the evaluation. Thank you.
-
-[~12 s]
-
-17
+[~18 s]
 
 ---
 
@@ -175,8 +133,11 @@ So structure helps a model reach held-out positions in a protein it knows, and d
   discrepancy — the explorer recomputes leakage from one protein's real folds,
   and one protein is not the average.
 - Point at the red dashed ablation cut on slide 3's last build.
-- Slow down on slide 4's last two sentences; the one-hot result is the part an
-  audience remembers.
+- Slow down on slide 4 build 3; the one-hot result is the part an audience
+  remembers.
+- **Slide 4 changes figure between builds 3 and 4** — per-assay strips give way
+  to the leave-one-group-out bars. Mark the turn out loud: that is the move
+  from interpolation to transfer, and it is the last idea in the talk.
 
 ## If you run long
 
@@ -185,6 +146,8 @@ Cut, in this order:
 1. Slide 3 build 3 (attention and head) — the diagram already carries it.
 2. Slide 1 build 3 (what the assays measure).
 3. Slide 2 build 3 (contiguous) — the figure still changes on screen.
+4. On slide 4 build 5, drop the mutation-conditioned-readout sentence and keep
+   the ESM-2 one.
 
 ## If you run short
 

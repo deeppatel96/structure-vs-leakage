@@ -23,35 +23,39 @@ Drive link. Everything else on this page is optional strengthening.
 - [ ] **Video.** 1 + 2N = **3 minutes**. Deck and script are built in
       `video/`; only the recording is left.
   - [x] Slide 1: why it matters and the data — the uncertainty gap (BRCA1 89%
-        VUS), what DMS measures, the 217 → 201 → 95 funnel, and the
+        VUS), what deep mutational scanning (DMS) measures, and the
         selection-type strip
   - [x] Slide 2: how the benchmark is graded — four screenshots of the hold-out
         explorer on one real assay (A0A247D711_LISMN), Random → Modulo →
         Contiguous → Whole protein, with live same-position and 8 Å leakage.
         Captioned as one assay, with the 95-assay means on a separate line
-  - [x] Slide 3: the method — network architecture, ablation cut, and how this
-        differs from PreMode and SSEmb
-  - [x] Slide 4: the matched-pair ablation per assay — 95 deltas per regime,
-        win rates and Wilcoxon p, not just two means; carries the re-scored
-        leaderboard finding (one-hot 0.602, 7th of 13 → 0.019) as a text line
-  - [x] Slide 5: the across-protein null, and the two ablations that rule out
-        the benign readings of it
-  - [x] Built as 17 physical slides, each adding one element, so clicking
-        through plays as a build (handout p.9). Footer numbers 1–5, not 1–17.
+  - [x] Slide 3: the method — network architecture, ablation cut, the metric
+        (Spearman correlation per assay), and how this differs from PreMode
+        and SSEmb
+  - [x] Slide 4: what the contact graph is worth, under both kinds of hold-out
+        — the 95 per-assay deltas for random / modulo / contiguous with win
+        rates and Wilcoxon p, carrying the re-scored leaderboard line (one-hot
+        0.602, 7th of 13 → 0.019), then the figure swaps to the
+        leave-one-group-out bars and the two ablations that rule out the
+        benign readings of the null
+  - [x] Built as 16 physical slides, each adding one element, so clicking
+        through plays as a build (handout p.9). Footer numbers 1–4, not 1–16.
   - [x] Narration in the presenter notes, not on the slides
-  - [x] All 17 slides rendered and visually checked (Keynote → PDF); the four
+  - [x] All 16 slides rendered and visually checked (Keynote → PDF); the four
         explorer PNGs are asserted pixel-identical in size so nothing reflows
         between build steps
-  - [ ] Read `video/video_script.md` aloud against a timer. **447 spoken
-        words: 2:58 at 150 wpm, 2:47 at 160.** The script lists cuts if you run
+  - [ ] Read `video/video_script.md` aloud against a timer. **448 spoken
+        words: 2:59 at 150 wpm, 2:48 at 160.** The script lists cuts if you run
         long and one addition if you run short.
   - [ ] Record. Introduce yourself at the start (the script opens with it).
         Use presenter view so the notes stay off the shared screen.
 
-      *The rank-flip slopegraph was cut when the deck was restructured; its
-      finding survives as the text line on slide 4. `fig_rankflip` and
-      `fig_split` were removed from `scripts/13_fig_slides.py` — recover them
-      from git history if the report wants the slopegraph as a figure.*
+      *`video/video_script.md` is generated — edit narration in
+      `video/build_deck.js`, rebuild, then run `scripts/15_video_script.py`.
+      Cut when the deck was restructured and recoverable from git history: the
+      rank-flip slopegraph (`fig_rankflip`) and the synthetic split cartoon
+      (`fig_split`), both removed from `scripts/13_fig_slides.py`. The
+      slopegraph's finding survives as the text line on slide 4.*
 - [ ] **Processed data to a Drive folder, and link it.** The repo deliberately
       excludes `data/`, `derived/embeddings/` and `derived/graphs/` as bulk or
       regenerable. Reviewers still need a path to them.
