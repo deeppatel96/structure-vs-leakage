@@ -19,11 +19,16 @@
 %   Figure 4 (leaderboard)      scripts/12_leaderboard.py
 %   Leakage figures             derived/figures_full/fig_leakage.pdf
 %   Figure 1                    scripts/09_fig_overview.py
+%   Figure 2 (per-assay delta) scripts/19_fig_delta.py
 %   Every CI, p-value and rank
-%   correlation in S3.3 and S3.4  scripts/16_logo_power.py (prints them all)
+%   correlation in S3.3, S3.4 and
+%   the appendices             scripts/16_logo_power.py (prints them all)
+%   Sequence-separation table  scripts/17_leakage_seqsep.py
+%   The +0.184 same-position
+%   controlled experiment      scripts/18_sameposition_control.py
 % ---------------------------------------------------------------------------
 \documentclass[11pt]{article}
-\usepackage[margin=0.85in]{geometry}
+\usepackage[margin=0.8in]{geometry}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath}
@@ -49,34 +54,31 @@ prediction: how much reported performance survives a leakage-free split?}
 
 \begin{abstract}
 Supervised models of protein variant effects are usually scored with random
-cross-validation inside a single deep mutational scanning (DMS) assay. Because
-roughly nineteen substitutions are measured at every residue, a random split
-places siblings of almost every test variant in the training set. On 95
-ProteinGym assays, 99.8\% of test variants share a residue with training data
-under a random split. ProteinGym's position-based \emph{modulo} split removes
-that leak completely but leaves \emph{every} test residue within 8\,\AA{} of a
-trained-on residue, so it offers no protection to a model that aggregates over
-spatial neighbourhoods. An identical ridge regression on ESM-2 embeddings
-scores $\rho=0.643$ under a random split and $\rho=0.352$ under a contiguous
-split; the $0.291$ difference is leakage, not skill. Against this corrected
-baseline I evaluate a graph attention network over AlphaFold structures, and
-find that the value of structure is a property of the split rather than of the
-model. The same 8\,\AA{} contact graph, in the same network, on the same 95
-assays, is worth $-0.002$ Spearman under a random split and $+0.030$ under a
-contiguous one: where a model can memorize each position's average effect it
-has no reason to consult the fold, and where it cannot, the fold starts to pay.
-Across proteins the graph is worth less, not nothing: under leave-one-group-out
-over 65 homology groups it adds $+0.007$ (95\% CI $[-0.002, +0.015]$). Paired
-on the same assays, that is $0.019$ less than the same graph is worth under a
-contiguous split (95\% CI $[+0.010, +0.029]$, $p = 2 \times 10^{-4}$; both
-plain per-assay means). Contact structure helps a model interpolate to
-held-out positions in a protein it has trained on, and helps it markedly less
-when the protein is new.
+cross-validation inside a single deep mutational scanning assay. Because
+roughly nineteen substitutions are measured at every residue, such a split
+places siblings of almost every test variant in the training set: across 95
+ProteinGym assays, $99.8\%$ of test variants share a residue with training
+data. ProteinGym's position-based \emph{modulo} split removes that leak but
+leaves \emph{every} test residue within 8\,\AA{} of a trained-on one, so it
+protects no model that aggregates over spatial neighbourhoods.
+A controlled experiment --- holding the test set and the training-set size
+fixed and varying only whether the training rows sit at the test positions ---
+shows that seeing a position is worth $0.184$ Spearman (95\% CI
+$[+0.160, +0.208]$, 94 of 95 assays). Against a leakage-free baseline, the
+value of structure turns out to be a property of the split rather than of the
+model: the same 8\,\AA{} contact graph, in the same graph attention network,
+on the same assays, is worth $-0.002$ Spearman under a random split and
+$+0.030$ under a contiguous one. Across proteins it is worth less, not
+nothing: $+0.007$ under leave-one-group-out over 65 homology groups (95\% CI
+$[-0.002, +0.016]$), which paired on the same assays is $0.019$ less than it
+earns under a contiguous split ($p = 2 \times 10^{-4}$). Contact structure
+helps a model interpolate to held-out positions in a protein it has trained
+on, and helps markedly less when the protein is new.
 \end{abstract}
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.56\textwidth]{../derived/figures_full/fig_overview.pdf}
+\includegraphics[width=0.44\textwidth]{../derived/figures_full/fig_overview.pdf}
 \caption{Project overview. \textbf{(A)} Each DMS assay is paired with one
 wild-type sequence, embedded once with ESM-2, and one AlphaFold structure,
 converted to an 8\,\AA{} C$\alpha$ contact graph. The GAT consumes both; the
@@ -92,49 +94,43 @@ the training set.}
 Predicting how a missense mutation changes protein function is a bottleneck in
 interpreting human genetic variation: only about 2\% of clinically observed
 missense variants are confidently classified, and the rest are of uncertain
-significance~\cite{premode}. The strongest computational predictors~\cite{alphamissense} lean on
-evolutionary conservation inferred from multiple sequence alignments (MSAs),
-which is also their weakness, since accuracy degrades for proteins with shallow
-alignments~\cite{ssemb}. Leakage between train and test is a known
-driver of irreproducible results in applied machine learning~\cite{kapoor},
-protein benchmarks included~\cite{bushuiev}.
+significance~\cite{premode}. The strongest predictors~\cite{alphamissense}
+lean on conservation inferred from multiple sequence alignments (MSAs), which
+is also their weakness: accuracy degrades where alignments are
+shallow~\cite{ssemb}. Leakage between train and test is a known driver of
+irreproducible results in applied machine learning~\cite{kapoor}, protein
+benchmarks included~\cite{bushuiev}.
 
 Structure is an attractive complement because a residue's micro-environment
-constrains which substitutions it tolerates regardless of how many homologues
-happen to have been sequenced. SSEmb~\cite{ssemb} couples an MSA transformer to
-a structure-based graph network and reports its largest benefit when the MSA is
-shallow; PreMode~\cite{premode} uses SE(3)-equivariant graph attention over
-AlphaFold structures. Rather than trying to beat these models on their own
-benchmark, I ask how much reported supervised performance is an artifact of the
-evaluation split, and whether structure helps once that artifact is removed,
-using a graph attention network~\cite{gat,gatv2} over contact graphs.
+constrains which substitutions it tolerates however many homologues have been
+sequenced. SSEmb~\cite{ssemb} couples an MSA transformer to a structure-based
+graph network and reports its largest benefit on shallow alignments;
+PreMode~\cite{premode} uses SE(3)-equivariant graph attention over AlphaFold
+structures. Rather than trying to beat them on their own benchmark, I ask how
+much reported supervised performance is an artifact of the evaluation split,
+and whether structure helps once that artifact is removed, using a graph
+attention network~\cite{gat,gatv2} over contact graphs.
 
-\paragraph{Relationship to PreMode.} Both are supervised graph attention
-networks with ESM node features over AlphaFold structures, but this model is
-the smaller: no MSA features, side-chain geometry, pLDDT, co-evolution edges or
-pretraining. PreMode also splits randomly \emph{within} one gene, suiting its
-deployment target, so the two sets of numbers are not directly comparable ---
-and its own structure ablation is modest (AUROC $0.932 \rightarrow 0.913$).
+PreMode is the closest comparison: the same family of model, but larger (MSA
+features, side-chain geometry, pLDDT, co-evolution edges, pretraining) and
+split randomly \emph{within} one gene, so the two sets of numbers are not
+directly comparable. Its own structure ablation is modest (AUROC
+$0.932 \rightarrow 0.913$).
 
 \section{Methods}
 
 \subsection{Data}
 
 All data come from ProteinGym v1.3~\cite{proteingym}, whose substitution
-benchmark contains 217 DMS assays. I retained assays with an AlphaFold
-structure, a target sequence of at most 1022 residues (the ESM-2 positional
-limit), and at least 1500 single substitutions, leaving \textbf{95 assays over
-76 distinct proteins and 547{,}826 single mutants} (11 low-, 59 medium- and 25
-high-MSA-depth by ProteinGym's \texttt{MSA\_Neff\_L\_category}).
+benchmark contains 217 DMS assays. Retaining those with an AlphaFold
+structure, at most 1022 residues (the ESM-2 positional limit) and at least
+1500 single substitutions leaves \textbf{95 assays over 76 proteins and
+547{,}826 single mutants} (11 low-, 59 medium- and 25 high-MSA-depth by
+ProteinGym's \texttt{MSA\_Neff\_L\_category}).
 
-\paragraph{Validation.} Before building any graph I verified that each
-structure aligns with its assay's target sequence, by reading the sequence off
-the PDB, searching $\pm50$ for the best offset, and checking every mutant's
-wild-type letter. All 95 passed at offset zero with no mismatches and no
-mutated position outside the modelled region. The one discrepancy was P53,
-where the structure carries Pro72 and the assay used Arg72 (the common
-rs1042522 polymorphism); since node features come from the target sequence and
-the structure contributes only geometry, this does not propagate.
+Before building any graph I checked every mutant's wild-type letter against
+the sequence read off the PDB; all 95 passed at offset zero, with one benign
+discrepancy (Appendix~\ref{app:robust}).
 
 \subsection{Representations and models}
 
@@ -142,55 +138,46 @@ the structure contributes only geometry, this does not propagate.
 ESM-2 650M~\cite{esm2}, giving an $L\times1280$ per-residue matrix that all of
 that protein's variants reuse --- turning $\sim$548k forward passes into 76.
 For structure, residues are nodes and edges join C$\alpha$ pairs within
-8\,\AA{} (mean degree 9.02, against $k=20$ in SSEmb). Each edge carries 21 features: distance expanded over 16 Gaussian radial basis
-functions, two $\tanh$-squashed sequence-separation terms distinguishing a
-backbone neighbour from a long-range contact at equal distance, and the unit
-vector between C$\beta$ atoms.
+8\,\AA{} (mean degree 9.02, against $k=20$ in SSEmb), each carrying 21
+features: 16 Gaussian radial basis functions of distance, two
+$\tanh$-squashed sequence-separation terms, and the unit C$\beta$--C$\beta$
+vector.
 
 \paragraph{Baseline.} Ridge regression on structure-free features: the ESM-2
 embedding at the mutated residue plus one-hot wild-type and alternate amino
-acids (1320 dimensions), with scaling fitted on training data only and the
-penalty chosen on an inner split.
+acids (1320 dimensions), scaled on training data only, penalty chosen on an
+inner split.
 
 \paragraph{GAT.} Three GATv2 layers produce a structural context embedding per
 residue; a variant is scored from the context at its residue, a pooled protein
-summary, and the substitution identity. Injecting the mutation \emph{before}
-message passing, as the proposal described, needs one graph replica per variant
-and measured 9\,s per optimiser step on an M1 Pro. Computing context once per
-protein and sharing it across that protein's variants is roughly two orders of
-magnitude cheaper; the cost is that the substitution cannot propagate through
-the graph, which \S\ref{sec:structure} tests directly.
+summary and the substitution identity. Injecting the mutation \emph{before}
+message passing, as the proposal described, needs one graph replica per
+variant and measured 9\,s per optimiser step on an M1 Pro; computing context
+once per protein is roughly two orders of magnitude cheaper, at the cost that
+the substitution cannot propagate through the graph.
 
-\paragraph{Ablations.} Three arms isolate what the graph contributes.
-\textbf{No-edges} deletes every edge, reducing the model to an MLP on each
-residue's own features at identical parameter count, training and splits.
-\textbf{One-hot} replaces the ESM features with a 20-dim residue identity,
-making the graph the only source of context. \textbf{Neighbour readout} pools
-the mutated residue's contact neighbours with attention weights computed from
-the substitution, so the mutation decides how its environment is read.
+\paragraph{Ablations.} \textbf{No-edges}, the arm used throughout, deletes
+every edge, reducing the model to an MLP on each residue's own features at
+identical parameter count, training and splits. Two further arms
+(Appendix~\ref{app:ablations}) replace ESM with 20-dim residue identity, and
+pool the mutated residue's neighbours with substitution-conditioned attention.
 
 \subsection{Evaluation regimes}
 
-\begin{itemize}\itemsep1pt
-\item \textbf{Random}, \textbf{modulo} and \textbf{contiguous}: ProteinGym's
-      precomputed 5-fold splits within each assay. Modulo assigns residue $i$
-      to fold $i \bmod 5$; contiguous takes a stretch of sequence per fold.
-\item \textbf{Leave-one-group-out (LOGO)}: whole homology groups held out.
-      Groups come from local Smith--Waterman alignment over all 76 proteins,
-      merging pairs above 30\% identity, 50\% coverage and 120 aligned
-      residues, giving \textbf{65 groups} --- the merges are HRAS/KRAS,
-      CASP3/CASP7, a kinase family (ANCSZ, MET, MK01, SRC), two influenza A
-      proteins, influenza nucleoproteins, an HIV-1 envelope trio and three
-      tryptophan synthases. The length gate matters: at 80 aligned residues the
-      procedure also merged calmodulin with CD19 and phototropin with
-      $\beta$-glucosidase, at 30--34\% identity over 84--90 residues.
-\end{itemize}
+\textbf{Random}, \textbf{modulo} and \textbf{contiguous} are ProteinGym's
+precomputed 5-fold splits within an assay: modulo assigns residue $i$ to fold
+$i \bmod 5$, contiguous takes a stretch of sequence per fold.
+\textbf{Leave-one-group-out (LOGO)} holds out whole homology groups, obtained
+by local Smith--Waterman alignment over all 76 proteins and merging pairs
+above 30\% identity, 50\% coverage and 120 aligned residues, giving
+\textbf{65 groups} (HRAS/KRAS, CASP3/CASP7 and a four-member kinase family
+among them). The length gate matters: at 80 aligned residues the procedure
+also merges calmodulin with CD19, at 34\% identity over 90 residues.
 
-Performance is Spearman's $\rho$ between predicted and measured scores within
-each assay, averaged across assays. Note that the three within-assay regimes
-train on one assay at a time, whereas LOGO trains on all other assays (capped
-at 150k variants), so LOGO differs from the others in training set size as well
-as in split, and the two should not be read as a single ordered scale.
+Performance is Spearman's $\rho$ within each assay, averaged across assays.
+The three within-assay regimes train on one assay at a time whereas LOGO
+trains on all others (capped at 150k variants), so LOGO differs in training
+set size as well as in split and the two are not a single ordered scale.
 
 \section{Results}
 
@@ -198,10 +185,9 @@ as in split, and the two should not be read as a single ordered scale.
 \label{sec:leakage}
 
 Table~\ref{tab:leakage} measures two kinds of leakage across all 95 assays.
-Under a random split, 99.8\% of test variants share a residue with training
-data: because a DMS assay measures many substitutions per position, a random
-split largely asks the model to interpolate within positions it has already
-seen.
+Because a DMS assay measures many substitutions per position, a random split
+leaves $99.8\%$ of test variants sharing a residue with training data --- it
+asks the model to interpolate within positions it has already seen.
 
 \begin{table}[h]
 \centering
@@ -222,17 +208,24 @@ split eliminates the first and leaves the second untouched.}
 
 The modulo split removes the first entirely --- but because residues $i$ and
 $i+1$ always fall in different folds, \emph{every} test residue remains within
-8\,\AA{} of a trained-on residue. For a model whose premise is aggregating over
-exactly that neighbourhood, modulo is not a remedy. Only the contiguous split
-reduces spatial leakage, and it varies widely by protein (range
-$0.247$--$0.964$, median $0.606$).
+8\,\AA{} of a trained-on one, so for a model whose premise is aggregating over
+exactly that neighbourhood modulo is no remedy. Only the contiguous split
+reduces spatial leakage, and it varies widely by protein ($0.247$--$0.964$,
+median $0.606$).
 
-\subsection{The leakage is worth 0.29 Spearman}
+Part of that $1.000$ is structural necessity, since $i$ and $i\pm1$ are
+covalently bonded and modulo always separates them. Deleting every contact
+within $k$ positions before counting (Appendix~\ref{app:seqsep}) puts the
+honest figure at roughly $0.70$: at $k = 4$, which removes the backbone and
+one helical turn, modulo leakage falls to $0.702$ and contiguous to $0.552$.
+The model's graph does contain those contacts, so $k = 0$ is what the network
+sees and $k = 4$ isolates what a better split could remove.
 
-Table~\ref{tab:baseline} collects every 95-assay result in one place. Its first
-column runs the identical ridge model under all four regimes, so differences
-among the first three rows are attributable to the split alone; the remaining
-columns carry the GAT, discussed in \S\ref{sec:withinassay}.
+\subsection{What the leakage is worth}
+
+Table~\ref{tab:baseline} collects every 95-assay result. Its first column runs
+the identical ridge model under all four regimes, so differences among the
+first three rows are attributable to the split alone.
 
 \begin{table}[h]
 \centering
@@ -250,55 +243,287 @@ Contiguous           & 0.352 & 0.433 & 0.407 & $+0.030$ \\
 Leave-one-group-out  & 0.383 & 0.409 & 0.402 & $+0.007$ \\
 \bottomrule
 \end{tabular}
-\caption{All 95 assays, mean Spearman $\rho$. Identical features, schedule and
-splits throughout; the first three rows differ only in the split, while LOGO
-also trains across assays (\S2.3) and so is ruled off. $\Delta$ uses
-ProteinGym's type-balanced convention, which lowers absolute scores by roughly
-$0.045$ but leaves the gaps intact (LOGO, having no published counterpart, is a
-plain mean); both conventions are in \texttt{derived/figures/leaderboard.csv}.}
+\caption{All 95 assays, mean Spearman $\rho$; identical features, schedule and
+splits throughout. The first three rows differ only in the split; LOGO also
+trains across assays (\S2.3) and so is ruled off. $\Delta$ is type-balanced as
+ProteinGym reports it, which lowers absolute scores by about $0.045$ but
+leaves the gaps intact (LOGO, having no published counterpart, is a plain
+mean).}
 \label{tab:baseline}
 \end{table}
 
-Published supervised ProteinGym results sit around 0.5--0.6 on random splits,
-which both suggests the baseline is implemented correctly and that much of the
-literature is measured in the leaky regime. The gap between random and
-contiguous, $0.291$, is leakage rather than skill, and it is larger than the
-margin by which most new methods are said to improve on old ones.
+Published supervised results sit around 0.5--0.6 on random splits, suggesting
+both that this baseline is correctly implemented and that much of the
+literature is measured in the leaky regime. The gap between random and contiguous is $0.291$. The interim report called
+all of it leakage; that is an upper bound, because changing the split also
+changes the test set, and a contiguous block of one protein may simply be
+harder to rank.
+
+\paragraph{A controlled estimate.} To hold difficulty fixed, hold out one
+substitution at each of half an assay's positions, then train ridge twice on
+training sets of \emph{identical size} --- once on the remaining substitutions
+at those positions, once on an equal number from the other half of the protein
+--- and score both on the same held-out variants. Only one thing differs:
+whether the training rows sit where the test variants sit.
+Training on the test positions scores $0.643$ against $0.459$ elsewhere: a
+paired difference of $+0.184$ (95\% CI $[+0.160, +0.208]$,
+$p = 3 \times 10^{-17}$, ahead on 94 of 95 assays). That is what seeing a
+position is worth with difficulty held constant --- still larger than the
+margin by which most new methods are said to improve on old ones, and, being
+pure ridge regression, independent of any network training.
+
+A further $0.120$ falls between modulo and contiguous, where ridge has no
+graph in either regime. That part is leakage through the \emph{representation}
+rather than the graph: ESM-2 builds each residue's embedding from its sequence
+context, and modulo always leaves both sequence flanks of a held-out residue
+in training where contiguous does not (Appendix~\ref{app:robust}).
 
 \subsection{Structure helps, but only once position leakage is removed}
 \label{sec:withinassay}
 
-The 95-assay GAT was run under all three ProteinGym within-assay schemes in
-both arms, so the contact graph's contribution can be read off at three levels
-of position leakage --- the last two columns of Table~\ref{tab:baseline}.
+The 95-assay GAT was run under all three within-assay schemes in both arms,
+so the graph's contribution can be read at three levels of position leakage
+(Table~\ref{tab:baseline}), and the ordering is the result. Under a random
+split the graph is worth $-0.002$, nothing at all; under contiguous splits the
+same graph in the same model is worth $+0.030$. Nothing about the structural
+information changed between those rows, only the opportunity to avoid using
+it: when $99.8\%$ of test variants have a sibling at the same residue in
+training, a model can memorize each position's average effect and never
+consult the fold. Figure~\ref{fig:delta} shows a broad shift rather than a few
+assays --- the graph is ahead on 79 and 78 of 95 assays under modulo and
+contiguous, against 59 of 95 under random, barely better than a coin.
 
-The ordering is the result. Under a random split the contact graph is worth
-nothing at all --- $-0.002$, indistinguishable from the $\pm0.008$ seed spread
-of \S\ref{sec:structure}. Under contiguous splits the same graph in the same
-model is worth $+0.030$. Nothing about the structural information changed
-between those two rows; only the opportunity to avoid using it did. When
-$99.8\%$ of test variants have a different substitution at the same residue
-sitting in the training set (\S\ref{sec:leakage}), a model can memorize each
-position's average effect and never consult the fold. Remove that shortcut and
-the graph begins to pay.
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.66\textwidth]{../derived/figures/fig_delta_by_assay.pdf}
+\caption{Per-assay effect of the contact graph at four levels of leakage, all
+95 assays. One dot is one assay, shaded by ProteinGym MSA-depth category; the
+vertical rule is the mean and the bar beneath it a 95\% CI bootstrapped over
+the 65 homology groups rather than the 95 assays. The count at the right is
+the number of assays on which the graph is ahead. Means here are plain
+per-assay, not type-balanced as in Table~\ref{tab:baseline}. The shift grows
+as position leakage is removed (rows 1--3, \S\ref{sec:withinassay}) and then shrinks again
+when the test protein is unseen (row 4, \S\ref{sec:structure}).}
+\label{fig:delta}
+\end{figure}
 
-This is the same mechanism Schreiber et al.~\cite{schreiber} identify in
-regulatory genomics, where a model sharing genomic loci between train and test
-``may falsely appear to perform well by effectively memorizing the average
-activity associated with each locus.'' Substituting residue position for locus
-gives the present case exactly.
+Schreiber et al.~\cite{schreiber} identify the same mechanism in regulatory
+genomics, where shared loci let a model ``falsely appear to perform well by
+effectively memorizing the average activity associated with each locus.''
+Two checks in Appendix~\ref{app:robust} bound how strongly this can be read.
+The gain is not a conduit for the residual spatial leak (an assay's gain does
+not track its own neighbour leakage, $\rho = +0.06$, $p = 0.54$), but it is
+only about twice the run-to-run training noise, and which assays benefit does
+not reproduce across independently trained regimes.
 
-One alternative reading has to be ruled out, because it would make the result
-circular. A contiguous split still leaves $59\%$ of held-out residues with a
-trained-on neighbour within $8$\,\AA{} (\S\ref{sec:leakage}), and message
-passing is precisely a channel for reading those neighbours --- so the graph
-might be paying not because structure is informative but because it reaches
-the part of the leak that splitting by position does not close. If that were
-the mechanism, an assay's gain from the graph would track its own neighbour
-leakage. It does not: over the 95 assays, whose contiguous neighbour leakage
-ranges from $0.25$ to $0.96$, the rank correlation between per-assay leakage
-and per-assay gain is $+0.06$ ($p = 0.54$); under modulo it is $-0.10$
-($p = 0.34$). The graph is not a conduit for the residual leak.
+All 95 assays are shared with ProteinGym's published supervised benchmark
+(Appendix~\ref{app:leaderboard}). This model places eleventh of thirteen on
+the contiguous split ($0.400$ type-balanced against $0.575$ for Kermut),
+fifth on modulo and fourth on random --- worst precisely where the evaluation
+is most honest. No claim is made that it predicts variant effects better than
+methods using MSA features and far larger pretraining budgets.
+
+\subsection{Across proteins, structure is worth less}
+\label{sec:structure}
+
+The splits above hold out positions inside a protein the model has already
+trained on. Whether structure transfers to a protein never seen at all is the
+harder question, and on all 95 assays it transfers weakly: the
+leave-one-group-out row of Table~\ref{tab:baseline} is $+0.007$, paired 95\%
+CI $[-0.002, +0.016]$ (Wilcoxon $p = 0.018$, graph ahead on 59 of 95). That
+interval excludes the $+0.022$ and $+0.026$ the same graph earns under modulo
+and contiguous splits on the same plain per-assay convention, so it is a
+smaller effect rather than the same one. Tested directly as a difference
+of differences on the same assays, the graph is worth $0.019$ more under a
+contiguous split than under leave-one-group-out (95\% CI $[+0.010, +0.030]$,
+$p = 2 \times 10^{-4}$) and $0.016$ more under modulo ($[+0.007, +0.025]$,
+$p = 1 \times 10^{-3}$) --- the central claim of this paper as a measurement
+rather than an inference from a null, subject to the \S2.3 caveat that
+leave-one-group-out also trains across assays.
+
+Every interval here resamples whole homology groups rather than assays, since
+assays on one protein are not independent draws; because 46 of the 65 groups
+hold a single assay, this barely widens anything (Appendix~\ref{app:robust}),
+which also finds no clear tendency for the graph to help most where
+homologues are scarce, as SSEmb~\cite{ssemb} reports.
+
+Appendix~\ref{app:ablations} tries to decompose the residual on the 12-assay
+subset; both benign readings of a weak transfer effect point the wrong way,
+but those intervals are $0.05$ to $0.10$ wide and cannot establish a cause.
+None of this contradicts the $+0.030$ above: the graph helps a model
+interpolate to unseen positions in a protein it has trained on, and does not
+help it reach a protein it has never seen.
+
+\section{Discussion}
+\label{sec:discussion}
+
+The headline finding is methodological. Random splits inflate Spearman by
+about $0.29$ here, of which a controlled experiment attributes $0.184$ to
+position leakage alone, and ProteinGym's remedy leaves spatial neighbours in
+training by construction. Any claim that structure improves variant effect
+prediction should be made under a split controlling spatial adjacency and
+homology, not merely residue identity.
+
+It follows that the value of structure is a property of the evaluation rather
+than of the model: the same contact graph in the same network is worth
+$-0.002$ under random splits and $+0.030$ under contiguous ones, so a paper
+reporting either alone would be accurate and misleading in opposite
+directions. This cuts both ways --- the convention can hide a real structural
+signal as easily as manufacture a spurious one. Across proteins the effect
+shrinks rather than vanishes (a paired gap of $0.019$). An earlier draft read
+the $+0.002$ of the 12-assay ablations as a null and concluded that structure
+contributes nothing across proteins; that was an error of power, since those
+intervals are wide enough to contain the very effect they were testing for.
+The reading to take is not that structure is uninformative --- SSEmb and
+PreMode both report gains --- but that an unweighted contact graph adds little
+\emph{given} ESM-2 in the transfer setting, the gap to those methods lying in
+what this model omits: MSA features, side-chain geometry and pretraining.
+
+Regulatory genomics reached this problem first --- enhancer--promoter models
+drop sharply under leave-one-chromosome-out~\cite{locoepi}, and homology
+inflates genome-trained models unless explicitly partitioned~\cite{hashfrag}
+--- and chromosome holdout is now the convention there. Supervised variant
+effect prediction still reports random splits as headline numbers.
+
+\paragraph{Limitations.} The 95-assay runs are single-seed, and the shift is
+about twice the seed noise. The 12-assay ablations detect nothing smaller than
+$0.028$--$0.061$, so they barely constrain the \emph{cause} of the weak
+transfer effect. LOGO pools assay types and trains across assays rather than
+within one, so split and training regime move together and some cross-protein
+degradation is assay mismatch rather than protein novelty. Mutation
+propagation --- message passing once per variant on a graph carrying the
+substitution, as PreMode~\cite{premode} does --- was never run at full volume,
+costing two orders of magnitude more compute, so this paper shows that
+context-then-score is cheap, not that mutation injection buys nothing.
+
+The obvious next steps are to rerun the ablation arms at 95 assays, the only
+way to say why the transfer effect is small, with seed replicates at full
+scale and a contact-cutoff sweep, since $8$\,\AA{} was never tuned.
+
+\begin{thebibliography}{9}\footnotesize
+\phantomsection\label{bibstart}
+\bibitem{premode} Zhong, G. et al. PreMode predicts mode-of-action of missense
+variants by deep graph representation learning of protein sequence and
+structural context. \emph{Nature Communications} \textbf{16}, 7189 (2025).
+\bibitem{ssemb} Blaabjerg, L. M. et al. SSEmb: A joint embedding of protein
+sequence and structure enables robust variant effect predictions.
+\emph{Nature Communications} \textbf{15}, 9646 (2024).
+\bibitem{alphamissense} Cheng, J. et al. Accurate proteome-wide missense
+variant effect prediction with AlphaMissense. \emph{Science} \textbf{381},
+eadg7492 (2023).
+\bibitem{proteingym} Notin, P. et al. ProteinGym: Large-scale benchmarks for
+protein fitness prediction and design. \emph{NeurIPS} \textbf{36} (2023).
+\bibitem{gat} Veli\v{c}kovi\'c, P. et al. Graph Attention Networks.
+\emph{ICLR} (2018). arXiv:1710.10903.
+\bibitem{gatv2} Brody, S., Alon, U. \& Yahav, E. How Attentive are Graph
+Attention Networks? \emph{ICLR} (2022). arXiv:2105.14491.
+\bibitem{bushuiev} Bushuiev, A. et al. Revealing data leakage in protein
+interaction benchmarks. \emph{ICLR 2024 workshop}. arXiv:2404.10457.
+\bibitem{schreiber} Schreiber, J., Singh, R., Bilmes, J. \& Noble, W. S. A
+pitfall for machine learning methods aiming to predict across cell types.
+\emph{Genome Biology} \textbf{21}, 282 (2020).
+\bibitem{locoepi} Tahir, M., Khan, S. S., Davie, J., Yamanaka, S. \& Ashraf, A.
+LOCO-EPI: Leave-one-chromosome-out as a benchmarking paradigm for deep learning
+based prediction of enhancer-promoter interactions. arXiv:2504.00306 (2025).
+\bibitem{hashfrag} Rafi, A. M., Kiyota, B., Yachie, N. \& de Boer, C. G.
+Detecting and avoiding homology-based data leakage in genome-trained sequence
+models. \emph{bioRxiv} 2025.01.22.634321 (2025).
+\bibitem{kapoor} Kapoor, S. \& Narayanan, A. Leakage and the reproducibility
+crisis in machine-learning-based science. \emph{Patterns} \textbf{4}, 100804
+(2023).
+\bibitem{esm2} Lin, Z. et al. Evolutionary-scale prediction of atomic-level
+protein structure with a language model. \emph{Science} \textbf{379},
+1123--1130 (2023).
+\end{thebibliography}
+
+\appendix
+
+\section{Sequence-local contacts}
+\label{app:seqsep}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+Contacts deleted & Random & Modulo & Contiguous & Mean degree \\
+\midrule
+none ($k=0$)            & 1.000 & 1.000 & 0.590 & 9.76 \\
+$|i-j| \leq 2$          & 0.919 & 0.916 & 0.579 & 5.42 \\
+$|i-j| \leq 4$          & 0.745 & 0.702 & 0.552 & 3.50 \\
+$|i-j| \leq 8$          & 0.682 & 0.660 & 0.540 & 3.01 \\
+\bottomrule
+\end{tabular}
+\caption{Neighbour leakage with sequence-local contacts removed, 95 assays.
+Deleting the backbone and one helical turn ($k=4$) takes modulo from $1.000$
+to $0.702$ and contiguous from $0.590$ to $0.552$.}
+\label{tab:seqsep}
+\end{table}
+
+So the $1.000$ is partly structural necessity. The qualitative claim survives
+--- at $k=4$ modulo still leaks to $0.702$ against contiguous's $0.552$, and
+modulo is still no remedy for a model built on 8\,\AA{} neighbourhoods --- but
+``spatial leakage is total under modulo'' is true only if the backbone counts,
+and the honest figure for leakage beyond the unavoidable is roughly $0.70$.
+Note also that the model's graph does include those contacts, so $k=0$
+describes what the network actually sees and $k=4$ isolates the part that a
+better split could in principle remove.
+
+\section{Robustness checks}
+\label{app:robust}
+
+\paragraph{Is the graph a conduit for the residual spatial leak?} A contiguous
+split still leaves $59\%$ of held-out residues with a trained-on neighbour
+within $8$\,\AA{}, and message passing is exactly a channel for reading them,
+so the graph might pay by reaching that leak rather than by carrying
+structure. If so, an assay's gain would track its own neighbour leakage. It
+does not: across the 95 assays, whose contiguous leakage spans $0.25$ to
+$0.96$, the rank correlation between leakage and gain is $+0.06$
+($p = 0.54$), and $-0.10$ under modulo ($p = 0.34$).
+
+\paragraph{Structure validation.} Each structure was checked against its
+assay's target sequence by reading the sequence off the PDB, searching
+$\pm 50$ for the best offset, and verifying every mutant's wild-type letter.
+All 95 matched at offset zero with no mutated position outside the modelled
+region. The one discrepancy was P53, where the structure carries Pro72 and the
+assay used Arg72 (the rs1042522 polymorphism); node features come from the
+target sequence and the structure contributes only geometry, so this does not
+propagate.
+
+\paragraph{Why a graph-free model drops from modulo to contiguous.} Restricted
+range does not explain it: scores inside a contiguous test fold retain $0.954$
+of the whole assay's standard deviation, against $0.995$ for modulo. Feature
+locality does. Adjacent residues have correlated ESM-2 embeddings --- mean
+cosine similarity $0.656$ at $|i-j| = 1$ against a far-apart floor of $0.490$,
+reached by about 32 positions --- so a split that keeps both sequence flanks
+of a held-out residue in training leaks through the representation even with
+no graph present.
+
+\paragraph{Seed noise.} Three seeds of the same configuration put the standard
+deviation of a single-seed difference at $0.012$. Folding that into the paired
+intervals widens modulo's to $[-0.001, +0.046]$ and contiguous's to
+$[+0.002, +0.050]$ --- the effect is roughly twice the training noise. The
+per-assay Wilcoxon $p$ of $6 \times 10^{-13}$ describes assays within one
+training run, not the reliability of the shift. Which assays benefit does not
+reproduce across independently trained regimes (rank correlations $+0.08$ to
+$+0.19$), so the mean shift replicates and the per-assay pattern does not.
+
+\paragraph{Clustering by homology.} Resampling whole homology groups rather
+than assays changes the intervals very little: contiguous widens from
+$[+0.019, +0.033]$ to $[+0.019, +0.034]$, leave-one-group-out from
+$[-0.002, +0.015]$ to $[-0.002, +0.016]$. The reason is the group sizes ---
+46 of the 65 groups hold a single assay, so only 49 assays share a group with
+anything and there is little within-group correlation to expose.
+
+\paragraph{MSA depth.} By ProteinGym's depth category the modulo gain falls
+monotonically with depth ($+0.031$, $+0.023$, $+0.017$ at low, medium and
+high; $n = 11/59/25$), the direction SSEmb predicts, but Kruskal--Wallis gives
+$p = 0.11$ and the contiguous ordering reverses at the low end ($+0.005$,
+$+0.030$, $+0.026$, $p = 0.12$). With 11 low-depth assays this design cannot
+separate the hypothesis from noise.
+
+\section{Comparison with published supervised baselines}
+\label{app:leaderboard}
 
 \begin{figure}[h]
 \centering
@@ -310,40 +535,8 @@ where it is removed.}
 \label{fig:leaderboard}
 \end{figure}
 
-All 95 assays are shared with ProteinGym's published supervised benchmark, so
-Figure~\ref{fig:leaderboard} is like-for-like. On the contiguous split this
-model places eleventh of thirteen ($0.400$ type-balanced, against $0.575$ for
-Kermut); on modulo, fifth; on random, fourth. Its relative position is worst
-precisely where the evaluation is most honest. The methods above it use MSA
-features and far larger pretraining budgets, and the claim here is not that
-this model predicts variant effects better than they do.
-
-\subsection{Across proteins, structure is worth less}
-\label{sec:structure}
-
-The within-assay splits of \S\ref{sec:withinassay} hold out positions inside a
-protein the model has already trained on. The harder question is whether
-structure transfers to a protein never seen at all.
-
-On all 95 assays it transfers weakly. The leave-one-group-out row of
-Table~\ref{tab:baseline} is $+0.007$, and paired per assay that difference has
-a 95\% CI of $[-0.002, +0.015]$ (Wilcoxon $p = 0.018$, graph ahead on 59 of
-95). The interval excludes the $+0.022$ and $+0.026$ the graph is worth under the
-modulo and contiguous splits on the same plain per-assay convention
-(Table~\ref{tab:baseline} quotes those two rows type-balanced, at $+0.027$ and
-$+0.030$), so this is a smaller effect rather than the same one. Tested
-directly as a difference of differences on the same assays, the graph is worth
-$0.019$ more under a contiguous split than under leave-one-group-out (95\% CI
-$[+0.010, +0.029]$, $p = 2 \times 10^{-4}$) and $0.016$ more under modulo (95\%
-CI $[+0.007, +0.024]$, $p = 1 \times 10^{-3}$). This is the central claim of
-the paper stated as a measurement rather than inferred from a null, with the
-caveat of \S2.3: leave-one-group-out also trains across assays rather than
-within one, so split and training regime move together here.
-
-Table~\ref{tab:gat} tries to decompose that residual on the 12-assay subset,
-where the architectural question is sharpest. All arms share training data,
-splits and schedule; seeded arms report mean $\pm$ s.d. over three seeds, and
-the $\Delta$ column carries a 95\% CI paired over the 12 assays.
+\section{Architectural ablations on the 12-assay subset}
+\label{app:ablations}
 
 \begin{table}[h]
 \centering
@@ -390,102 +583,5 @@ transfer result; they cannot establish its cause. Deciding between redundancy,
 architecture, and a genuinely smaller structural signal needs the ablations
 rerun at 95 assays, which \S\ref{sec:discussion} returns to.
 
-This does not contradict the $+0.030$ of \S\ref{sec:withinassay}. The graph
-helps a model interpolate to unseen positions in a protein it has trained on;
-it does not help it reach a protein it has never seen.
-
-\section{Discussion}
-\label{sec:discussion}
-
-The headline finding is methodological. Random splits inflate Spearman by about
-$0.29$ here, and ProteinGym's position-based remedy does not help a
-structure-based model, since it leaves spatial neighbours in training by
-construction. Any claim that structure improves variant effect prediction
-should be made under a split controlling spatial adjacency and homology, not
-merely residue identity.
-
-The second finding is that the value of structure is a property of the
-evaluation, not of the model. The same contact graph in the same network is
-worth $-0.002$ under random splits and $+0.030$ under contiguous ones; a paper
-reporting either alone would be accurate and misleading in opposite directions.
-This cuts both ways: the random-split convention can hide a real structural
-signal as easily as manufacture a spurious one.
-
-The third finding is that the effect shrinks rather than vanishes across
-proteins: $+0.007$ under leave-one-group-out against $+0.026$ under a
-contiguous split, a gap of $0.019$ paired on the same assays. An earlier draft of
-this work read the $+0.002$ of the 12-assay ablations as a null and concluded
-that structure contributes nothing across proteins. That was an error of
-power, not of arithmetic: those intervals are wide enough to contain the
-within-assay effect, so they could not have distinguished absence from the
-effect they were testing for. The 95-assay run is the arm that supports the
-claim, and it supports a weaker one. The useful reading is not that structure
-is uninformative --- SSEmb and PreMode both report gains --- but that an
-unweighted contact graph adds little \emph{given} ESM-2 in the transfer
-setting, the gap to those methods lying in what this model omits: MSA features,
-side-chain geometry, equivariance, and pretraining.
-
-The problem is not specific to proteins, and regulatory genomics reached it
-first: enhancer--promoter models drop sharply under
-leave-one-chromosome-out~\cite{locoepi}, train/test homology inflates
-genome-trained models unless explicitly partitioned~\cite{hashfrag}, and shared
-loci let models memorize per-locus averages~\cite{schreiber}. Chromosome-holdout
-is already the convention there; supervised variant effect prediction still
-reports random splits as headline numbers.
-
-\paragraph{Limitations.} The 95-assay runs are single-seed. The architectural
-ablations of Table~\ref{tab:gat} run on 12 assays, where the smallest effect
-detectable at $80$\% power is $0.028$ to $0.061$ depending on the arm --- so
-they constrain the \emph{cause} of the weak transfer effect hardly at all, and
-no reading of them should be stated as a conclusion. LOGO pools assay types,
-so some cross-protein degradation is likely assay mismatch rather than protein
-novelty, and it trains across assays rather than within one, so the
-within-assay versus transfer comparison moves split and training regime
-together. Mutation propagation was never run at full data volume; under a cap
-severe enough to afford it the shared-context control itself fell to $0.292$,
-confounding any comparison at that cap.
-
-\paragraph{Next steps.} The one-hot and mutation-conditioned-readout arms
-rerun at 95 assays, which would shrink their intervals by a factor of about
-three and is the only way to say why the transfer effect is small; seed
-replicates at full scale; a contact-cutoff sweep, since $8$\,\AA{} was never
-tuned and \S\ref{sec:withinassay} now supplies a regime in which one could
-register; and assay-type separation.
-
-\begin{thebibliography}{9}\footnotesize
-\phantomsection\label{bibstart}
-\bibitem{premode} Zhong, G. et al. PreMode predicts mode-of-action of missense
-variants by deep graph representation learning of protein sequence and
-structural context. \emph{Nature Communications} \textbf{16}, 7189 (2025).
-\bibitem{ssemb} Blaabjerg, L. M. et al. SSEmb: A joint embedding of protein
-sequence and structure enables robust variant effect predictions.
-\emph{Nature Communications} \textbf{15}, 9646 (2024).
-\bibitem{alphamissense} Cheng, J. et al. Accurate proteome-wide missense
-variant effect prediction with AlphaMissense. \emph{Science} \textbf{381},
-eadg7492 (2023).
-\bibitem{proteingym} Notin, P. et al. ProteinGym: Large-scale benchmarks for
-protein fitness prediction and design. \emph{NeurIPS} \textbf{36} (2023).
-\bibitem{gat} Veli\v{c}kovi\'c, P. et al. Graph Attention Networks.
-\emph{ICLR} (2018). arXiv:1710.10903.
-\bibitem{gatv2} Brody, S., Alon, U. \& Yahav, E. How Attentive are Graph
-Attention Networks? \emph{ICLR} (2022). arXiv:2105.14491.
-\bibitem{bushuiev} Bushuiev, A. et al. Revealing data leakage in protein
-interaction benchmarks. \emph{ICLR 2024 workshop}. arXiv:2404.10457.
-\bibitem{schreiber} Schreiber, J., Singh, R., Bilmes, J. \& Noble, W. S. A
-pitfall for machine learning methods aiming to predict across cell types.
-\emph{Genome Biology} \textbf{21}, 282 (2020).
-\bibitem{locoepi} Tahir, M., Khan, S. S., Davie, J., Yamanaka, S. \& Ashraf, A.
-LOCO-EPI: Leave-one-chromosome-out as a benchmarking paradigm for deep learning
-based prediction of enhancer-promoter interactions. arXiv:2504.00306 (2025).
-\bibitem{hashfrag} Rafi, A. M., Kiyota, B., Yachie, N. \& de Boer, C. G.
-Detecting and avoiding homology-based data leakage in genome-trained sequence
-models. \emph{bioRxiv} 2025.01.22.634321 (2025).
-\bibitem{kapoor} Kapoor, S. \& Narayanan, A. Leakage and the reproducibility
-crisis in machine-learning-based science. \emph{Patterns} \textbf{4}, 100804
-(2023).
-\bibitem{esm2} Lin, Z. et al. Evolutionary-scale prediction of atomic-level
-protein structure with a language model. \emph{Science} \textbf{379},
-1123--1130 (2023).
-\end{thebibliography}
 
 \end{document}
