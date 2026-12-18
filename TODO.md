@@ -32,12 +32,12 @@ Drive link. Everything else on this page is optional strengthening.
   - [x] Slide 3: the method — network architecture, ablation cut, the metric
         (Spearman correlation per assay), and how this differs from PreMode
         and SSEmb
-  - [x] Slide 4: what the contact graph is worth, under both kinds of hold-out
-        — the 95 per-assay deltas for random / modulo / contiguous with win
-        rates and Wilcoxon p, carrying the re-scored leaderboard line (one-hot
-        0.602, 7th of 13 → 0.019), then the figure swaps to the
-        leave-one-group-out bars and the two ablations that rule out the
-        benign readings of the null
+  - [x] Slide 4: what the contact graph is worth, under both kinds of
+        hold-out — the 95 per-assay deltas for random / modulo / contiguous
+        with win rates and Wilcoxon p, carrying the re-scored leaderboard line
+        (one-hot 0.602, 7th of 13 → 0.019), then the figure swaps to the
+        leave-one-group-out ablations under the 95-assay transfer result
+        (+0.007, 95% CI −0.002 to +0.015, against +0.026 within assays)
   - [x] Built as 16 physical slides, each adding one element, so clicking
         through plays as a build (handout p.9). Footer numbers 1–4, not 1–16.
   - [x] Narration in the presenter notes, not on the slides
@@ -79,7 +79,14 @@ Drive link. Everything else on this page is optional strengthening.
 
 Ordered by value per hour.
 
-- [ ] **Vary the 8 Å contact cutoff.** Now the best experiment available, and
+- [ ] **Re-run the one-hot and mutation-conditioned-readout arms at 95
+      assays.** Now the highest-value experiment. On 12 assays their 95% CIs
+      are 0.05–0.10 wide and the smallest effect they could catch is 0.045–
+      0.061 — several times the effect being decomposed — so they cannot say
+      *why* transfer is weak, only fail to contradict it. At 95 assays the
+      intervals shrink by roughly a factor of three. `scripts/16_logo_power.py`
+      prints the current numbers.
+- [ ] **Vary the 8 Å contact cutoff.** Still valuable, and
       its status changed with Phase I. Mean degree 9.02 is sparser than SSEmb
       and PreMode use, and "the graph was too sparse" is the strongest remaining
       objection to the cross-protein null. Critically, you now have a regime —
@@ -89,8 +96,9 @@ Ordered by value per hour.
       in conversation and in the explainer. Make it reproducible, including the
       binary-label breakdown below. Needed before the finding goes in the report.
 - [ ] **Seed replicates for the 95-assay runs.** Currently single-seed. The
-      ±0.008 spread justifying the claims comes from the 12-assay ablations. The
-      +0.030 deserves better support than that.
+      +0.030 deserves better support than one seed. Note the ±0.008 spread no
+      longer does any load-bearing work: every difference in the report now
+      carries a 95% CI paired over assays, which is the right quantity.
 - [ ] **Separate assay types in the cross-protein regime and re-run.** The
       obvious reviewer question. Expect it to move the headline very little —
       see the correction below — so do it to close the objection, not because it
@@ -185,6 +193,32 @@ so explicitly — the two are easy to conflate.
 ---
 
 ## Done
+
+### 2026-12-18 — The cross-protein claim was overstated; corrected
+
+- [x] **Replaced “across proteins, structure contributes nothing” with a
+      measurement.** The old claim rested on the 12-assay ablations (+0.002).
+      Paired per assay those have a 95% CI of [−0.020, +0.024] — wide enough
+      to contain the within-assay effect itself, so they could never have
+      distinguished absence from the effect they were testing. The 95-assay
+      LOGO run already in Table 2 is the arm that can carry the claim: **+0.007,
+      95% CI [−0.002, +0.015]**, Wilcoxon p = 0.018, graph ahead on 59/95.
+- [x] **Tested the headline directly instead of inferring it from a null.**
+      Difference of differences on the same 95 assays: the graph is worth
+      **+0.019 more under a contiguous split than under LOGO** (95% CI
+      [+0.010, +0.029], p = 2×10⁻⁴) and +0.016 more under modulo. Caveat
+      recorded in Limitations: LOGO also trains across assays, so split and
+      training regime move together.
+- [x] **Ruled out the circular reading of the within-assay result.** A
+      contiguous split still leaves 59% neighbour leakage, and message passing
+      is a channel for it — so the graph might be paying by reaching the
+      residual leak. If so, per-assay gain would track per-assay leakage. It
+      does not: rank correlation +0.06 (p = 0.54) over leakage spanning
+      0.25–0.96.
+- [x] **`scripts/16_logo_power.py`** prints all of the above, and
+      `report.tex`'s provenance header points at it. The LOGO figure now shows
+      paired 95% CIs rather than seed s.d., which had overstated precision by
+      about 3×, and no delta is coloured as a finding.
 
 ### 2026-12-18 — Deck rebuild and a rounding fix
 

@@ -19,6 +19,8 @@
 %   Figure 4 (leaderboard)      scripts/12_leaderboard.py
 %   Leakage figures             derived/figures_full/fig_leakage.pdf
 %   Figure 1                    scripts/09_fig_overview.py
+%   Every CI, p-value and rank
+%   correlation in S3.3 and S3.4  scripts/16_logo_power.py (prints them all)
 % ---------------------------------------------------------------------------
 \documentclass[11pt]{article}
 \usepackage[margin=0.85in]{geometry}
@@ -63,13 +65,13 @@ model. The same 8\,\AA{} contact graph, in the same network, on the same 95
 assays, is worth $-0.002$ Spearman under a random split and $+0.030$ under a
 contiguous one: where a model can memorize each position's average effect it
 has no reason to consult the fold, and where it cannot, the fold starts to pay.
-Across proteins the picture is different again. Under leave-one-group-out over
-65 homology groups the graph is worth $+0.007$, and three architecturally
-distinct ways of wiring it in --- including removing the language model, and
-letting the substitution choose how its neighbourhood is read --- all land
-within $0.02$ of the edge-free model. Contact structure appears to help a model
-interpolate to held-out positions in a protein it has trained on, and not to
-help it transfer to a protein it has never seen.
+Across proteins the graph is worth less, not nothing: under leave-one-group-out
+over 65 homology groups it adds $+0.007$ (95\% CI $[-0.002, +0.015]$). Paired
+on the same assays, that is $0.019$ less than the same graph is worth under a
+contiguous split (95\% CI $[+0.010, +0.029]$, $p = 2 \times 10^{-4}$; both
+plain per-assay means). Contact structure helps a model interpolate to
+held-out positions in a protein it has trained on, and helps it markedly less
+when the protein is new.
 \end{abstract}
 
 \begin{figure}[h]
@@ -286,6 +288,18 @@ regulatory genomics, where a model sharing genomic loci between train and test
 activity associated with each locus.'' Substituting residue position for locus
 gives the present case exactly.
 
+One alternative reading has to be ruled out, because it would make the result
+circular. A contiguous split still leaves $59\%$ of held-out residues with a
+trained-on neighbour within $8$\,\AA{} (\S\ref{sec:leakage}), and message
+passing is precisely a channel for reading those neighbours --- so the graph
+might be paying not because structure is informative but because it reaches
+the part of the leak that splitting by position does not close. If that were
+the mechanism, an assay's gain from the graph would track its own neighbour
+leakage. It does not: over the 95 assays, whose contiguous neighbour leakage
+ranges from $0.25$ to $0.96$, the rank correlation between per-assay leakage
+and per-assay gain is $+0.06$ ($p = 0.54$); under modulo it is $-0.10$
+($p = 0.34$). The graph is not a conduit for the residual leak.
+
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.70\textwidth]{../derived/figures/fig_leaderboard.pdf}
@@ -304,56 +318,84 @@ precisely where the evaluation is most honest. The methods above it use MSA
 features and far larger pretraining budgets, and the claim here is not that
 this model predicts variant effects better than they do.
 
-\subsection{Across proteins, structure still adds nothing}
+\subsection{Across proteins, structure is worth less}
 \label{sec:structure}
 
 The within-assay splits of \S\ref{sec:withinassay} hold out positions inside a
 protein the model has already trained on. The harder question is whether
-structure transfers to a protein never seen at all, and there the answer is
-different. Table~\ref{tab:gat} decomposes the GAT on leave-one-group-out, where
-the architectural question is sharpest. All arms share training data, splits and
-schedule; seeded arms report mean $\pm$ s.d. over three seeds.
+structure transfers to a protein never seen at all.
+
+On all 95 assays it transfers weakly. The leave-one-group-out row of
+Table~\ref{tab:baseline} is $+0.007$, and paired per assay that difference has
+a 95\% CI of $[-0.002, +0.015]$ (Wilcoxon $p = 0.018$, graph ahead on 59 of
+95). The interval excludes the $+0.022$ and $+0.026$ the graph is worth under the
+modulo and contiguous splits on the same plain per-assay convention
+(Table~\ref{tab:baseline} quotes those two rows type-balanced, at $+0.027$ and
+$+0.030$), so this is a smaller effect rather than the same one. Tested
+directly as a difference of differences on the same assays, the graph is worth
+$0.019$ more under a contiguous split than under leave-one-group-out (95\% CI
+$[+0.010, +0.029]$, $p = 2 \times 10^{-4}$) and $0.016$ more under modulo (95\%
+CI $[+0.007, +0.024]$, $p = 1 \times 10^{-3}$). This is the central claim of
+the paper stated as a measurement rather than inferred from a null, with the
+caveat of \S2.3: leave-one-group-out also trains across assays rather than
+within one, so split and training regime move together here.
+
+Table~\ref{tab:gat} tries to decompose that residual on the 12-assay subset,
+where the architectural question is sharpest. All arms share training data,
+splits and schedule; seeded arms report mean $\pm$ s.d. over three seeds, and
+the $\Delta$ column carries a 95\% CI paired over the 12 assays.
 
 \begin{table}[h]
 \centering
 \small
 \begin{tabular}{llcc}
 \toprule
-Node features & Graph & Mean $\rho$ & $\Delta$ from structure \\
+Node features & Graph & Mean $\rho$ & $\Delta$ (95\% CI) \\
 \midrule
 ESM-2 (1280-d)   & 8\,\AA{} contacts       & $0.318 \pm 0.008$ & \\
-ESM-2 (1280-d)   & none                    & $0.316 \pm 0.008$ & $+0.002$ \\
+ESM-2 (1280-d)   & none                    & $0.316 \pm 0.008$ & $+0.002$ $[-0.020, +0.024]$ \\
 \midrule
 One-hot (20-d)   & 8\,\AA{} contacts       & $0.209$ & \\
-One-hot (20-d)   & none                    & $0.227$ & $-0.018$ \\
+One-hot (20-d)   & none                    & $0.227$ & $-0.018$ $[-0.066, +0.030]$ \\
 \midrule
 ESM-2 + readout  & 8\,\AA{} contacts       & $0.305 \pm 0.004$ & \\
-ESM-2 + readout  & none                    & $0.314$ & $-0.009$ \\
+ESM-2 + readout  & none                    & $0.314$ & $-0.009$ $[-0.045, +0.027]$ \\
 \bottomrule
 \end{tabular}
 \caption{GAT on the 12-assay subset, leave-one-group-out. ``Readout'' is the
-mutation-conditioned pooling of \S2.2. Structure never helps across proteins,
-and is slightly harmful in both arms designed to favour it.}
+mutation-conditioned pooling of \S2.2. The $\pm$ figures are the spread of
+three seed means; the bracketed intervals are 95\% CIs on the difference,
+paired over the 12 assays, and are the quantity to read. Every one of them
+contains zero, and every one of them is wide enough to contain the
+within-assay effect as well.}
 \label{tab:gat}
 \end{table}
 
-The extra arms rule out two benign readings of this null. \textbf{Redundancy}
---- ESM-2 already encodes structure, so the graph is duplicative --- predicts
-that removing ESM should make the graph valuable; instead, with one-hot node
-features, where the graph is the only context available, adding it
-\emph{costs} $0.018$. \textbf{Architecture} --- context-then-score runs the GNN
-on the wild-type protein, so the graph cannot say what happens when a
-substitution is placed --- predicts that letting the mutation interact with its
-neighbourhood should help; instead the mutation-conditioned readout costs
-$0.012$ with non-overlapping seed spreads, and its no-edge version scores
-$0.314$, locating the loss in the graph rather than the extra parameters. What
-remains is genuine absence.
+Two benign readings of a weak transfer effect would explain it away.
+\textbf{Redundancy} --- ESM-2 already encodes structure, so the graph is
+duplicative --- predicts that removing ESM should make the graph valuable;
+with one-hot node features, where the graph is the only context available,
+adding it instead \emph{costs} $0.018$. \textbf{Architecture} ---
+context-then-score runs the GNN on the wild-type protein, so the graph cannot
+say what happens when a substitution is placed --- predicts that letting the
+mutation interact with its neighbourhood should help; the mutation-conditioned
+readout instead costs $0.009$, and its no-edge version scores $0.314$,
+locating the loss in the graph rather than the extra parameters.
+
+Both point the wrong way for the benign readings, but neither rules anything
+out. On 12 assays the intervals are $0.05$ to $0.10$ wide, so the smallest
+effect this design would reliably catch is $0.045$ to $0.061$ --- several
+times the effect being decomposed. These arms can fail to contradict the
+transfer result; they cannot establish its cause. Deciding between redundancy,
+architecture, and a genuinely smaller structural signal needs the ablations
+rerun at 95 assays, which \S\ref{sec:discussion} returns to.
 
 This does not contradict the $+0.030$ of \S\ref{sec:withinassay}. The graph
 helps a model interpolate to unseen positions in a protein it has trained on;
 it does not help it reach a protein it has never seen.
 
 \section{Discussion}
+\label{sec:discussion}
 
 The headline finding is methodological. Random splits inflate Spearman by about
 $0.29$ here, and ProteinGym's position-based remedy does not help a
@@ -369,10 +411,17 @@ reporting either alone would be accurate and misleading in opposite directions.
 This cuts both ways: the random-split convention can hide a real structural
 signal as easily as manufacture a spurious one.
 
-The third finding is the negative one, and it survives: across proteins,
-structure contributes nothing. The useful reading is not that structure is
-uninformative --- SSEmb and PreMode both report gains --- but that an
-unweighted contact graph adds nothing \emph{given} ESM-2 in the transfer
+The third finding is that the effect shrinks rather than vanishes across
+proteins: $+0.007$ under leave-one-group-out against $+0.026$ under a
+contiguous split, a gap of $0.019$ paired on the same assays. An earlier draft of
+this work read the $+0.002$ of the 12-assay ablations as a null and concluded
+that structure contributes nothing across proteins. That was an error of
+power, not of arithmetic: those intervals are wide enough to contain the
+within-assay effect, so they could not have distinguished absence from the
+effect they were testing for. The 95-assay run is the arm that supports the
+claim, and it supports a weaker one. The useful reading is not that structure
+is uninformative --- SSEmb and PreMode both report gains --- but that an
+unweighted contact graph adds little \emph{given} ESM-2 in the transfer
 setting, the gap to those methods lying in what this model omits: MSA features,
 side-chain geometry, equivariance, and pretraining.
 
@@ -384,16 +433,24 @@ loci let models memorize per-locus averages~\cite{schreiber}. Chromosome-holdout
 is already the convention there; supervised variant effect prediction still
 reports random splits as headline numbers.
 
-\paragraph{Limitations.} The 95-assay runs are single-seed, and the $\pm0.008$
-spread used to judge them comes from three-seed 12-assay ablations. LOGO pools
-assay types, so some cross-protein degradation is likely assay mismatch rather
-than protein novelty. Mutation propagation was never run at full data volume;
-under a cap severe enough to afford it the shared-context control itself fell
-to $0.292$, confounding any comparison at that cap.
+\paragraph{Limitations.} The 95-assay runs are single-seed. The architectural
+ablations of Table~\ref{tab:gat} run on 12 assays, where the smallest effect
+detectable at $80$\% power is $0.028$ to $0.061$ depending on the arm --- so
+they constrain the \emph{cause} of the weak transfer effect hardly at all, and
+no reading of them should be stated as a conclusion. LOGO pools assay types,
+so some cross-protein degradation is likely assay mismatch rather than protein
+novelty, and it trains across assays rather than within one, so the
+within-assay versus transfer comparison moves split and training regime
+together. Mutation propagation was never run at full data volume; under a cap
+severe enough to afford it the shared-context control itself fell to $0.292$,
+confounding any comparison at that cap.
 
-\paragraph{Next steps.} Seed replicates at full scale; a contact-cutoff sweep,
-since $8$\,\AA{} was never tuned and \S\ref{sec:withinassay} now supplies a
-regime in which one could register; and assay-type separation.
+\paragraph{Next steps.} The one-hot and mutation-conditioned-readout arms
+rerun at 95 assays, which would shrink their intervals by a factor of about
+three and is the only way to say why the transfer effect is small; seed
+replicates at full scale; a contact-cutoff sweep, since $8$\,\AA{} was never
+tuned and \S\ref{sec:withinassay} now supplies a regime in which one could
+register; and assay-type separation.
 
 \begin{thebibliography}{9}\footnotesize
 \phantomsection\label{bibstart}

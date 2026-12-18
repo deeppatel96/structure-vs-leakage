@@ -24,6 +24,7 @@ the result JSONs -- so a slide cannot drift from the report.
 Usage:
     python 13_fig_slides.py <graph_dir> <out_dir>
 """
+import math
 import os
 import sys
 
@@ -308,39 +309,62 @@ def _logo_mean(results_dir, files):
     return float(np.mean(vals)), sd, len(vals)
 
 
+def _logo_ci(results_dir, gfiles, nfiles):
+    """95% CI on the graph-minus-no-edges difference, paired per assay.
+
+    This is the uncertainty that matters for the delta. The seed s.d. the
+    arms used to carry is the spread of three seed MEANS -- about a third as
+    wide -- and showing it beside a difference overstates the precision by
+    that factor. scripts/16_logo_power.py prints the same numbers.
+    """
+    import statistics
+    def per_assay(files):
+        runs = [_load(os.path.join(results_dir, f))["logo"]["per_assay"]
+                for f in files]
+        return {a: float(np.mean([r[a] for r in runs])) for a in runs[0]}
+    g, n = per_assay(gfiles), per_assay(nfiles)
+    d = [g[a] - n[a] for a in sorted(set(g) & set(n))]
+    half = 2.201 * statistics.stdev(d) / math.sqrt(len(d))   # t_.975, df = 11
+    m = float(np.mean(d))
+    return m, m - half, m + half
+
+
 def fig_logo(results_dir, out_path, step=2):
-    """Leave-one-group-out ablation: the graph never helps across proteins."""
-    labels, gm, gs, nm, ns, notes = [], [], [], [], [], []
+    """Leave-one-group-out: no detectable transfer benefit, on 12 assays."""
+    labels, gm, nm, cis, notes = [], [], [], [], []
     for label, gfiles, nfiles, note in LOGO_ARMS:
-        a, asd, _ = _logo_mean(results_dir, gfiles)
-        b, bsd, _ = _logo_mean(results_dir, nfiles)
+        a, _, _ = _logo_mean(results_dir, gfiles)
+        b, _, _ = _logo_mean(results_dir, nfiles)
         labels.append(label)
-        gm.append(a); gs.append(asd or 0.0)
-        nm.append(b); ns.append(bsd or 0.0)
+        gm.append(a); nm.append(b)
+        cis.append(_logo_ci(results_dir, gfiles, nfiles))
         notes.append(note)
 
     y = np.arange(len(labels))[::-1].astype(float)
     h = 0.3
     fig, ax = plt.subplots(figsize=(9.4, 4.3), dpi=300)
 
-    ax.barh(y + h / 2 + 0.015, gm, h, xerr=gs, color=TEAL,
-            label="with 8 Å contact graph", zorder=3,
-            error_kw=dict(ecolor="#4A5A6D", lw=1.3, capsize=3))
-    ax.barh(y - h / 2 - 0.015, nm, h, xerr=ns, color=PALE,
-            label="no edges", zorder=3,
-            error_kw=dict(ecolor="#8D9BAA", lw=1.3, capsize=3))
+    ax.barh(y + h / 2 + 0.015, gm, h, color=TEAL,
+            label="with 8 Å contact graph", zorder=3)
+    ax.barh(y - h / 2 - 0.015, nm, h, color=PALE, label="no edges", zorder=3)
 
-    for yi, a, b, note in zip(y, gm, nm, notes):
+    for yi, a, b, (dm, lo, hi), note in zip(y, gm, nm, cis, notes):
         ax.text(a + 0.012, yi + h / 2 + 0.015, f"{a:.3f}", va="center",
                 fontsize=11, color=INK)
         ax.text(b + 0.012, yi - h / 2 - 0.015, f"{b:.3f}", va="center",
                 fontsize=11, color=INK)
         d = a - b
-        col = CLAY if d < 0 else MUTED
-        ax.text(0.405, yi, f"{d:+.3f}", va="center", ha="left",
-                fontsize=15, fontweight="bold", color=col)
+        # all three deltas are indistinguishable from zero, so none of them
+        # gets the alarm colour -- that would read as a finding
+        ax.text(0.405, yi + 0.07, f"{d:+.3f}", va="center", ha="left",
+                fontsize=15, fontweight="bold", color=MUTED)
+        # every interval spans zero, and all three span the within-assay
+        # effect too -- say so rather than let the point estimate stand alone
+        ax.text(0.405, yi - 0.19, f"95% CI\n{lo:+.3f} to {hi:+.3f}",
+                va="center", ha="left", fontsize=8.5, color=MUTED,
+                linespacing=1.3)
         if note and step >= 2:
-            ax.text(0.478, yi, note, va="center", ha="left", fontsize=9.5,
+            ax.text(0.575, yi, note, va="center", ha="left", fontsize=9.5,
                     color=MUTED, linespacing=1.35, style="italic")
 
     ax.text(0.405, y[0] + 0.34, "what the\ngraph adds", va="bottom",
@@ -350,26 +374,28 @@ def fig_logo(results_dir, out_path, step=2):
         s.set_visible(False)
     ax.set_yticks(y)
     ax.set_yticklabels(labels, fontsize=11.5, color=NAVY, linespacing=1.4)
-    ax.set_xlim(0, 0.60)
+    ax.set_xlim(0, 0.76)
     ax.set_xticks([0.0, 0.1, 0.2, 0.3])
     ax.tick_params(length=0, labelcolor=MUTED, labelsize=10.5)
     ax.set_axisbelow(True)
     ax.xaxis.grid(True, color="#EEF2F6", linewidth=1)
     ax.yaxis.grid(False)
     ax.set_xlabel("Spearman correlation, leave-one-group-out over 65 homology "
-                  "groups   (bars: s.d. over 3 seeds)",
-                  fontsize=10, color=MUTED, labelpad=8)
+                  "groups\nintervals are 95% CIs on the difference, paired "
+                  "over the 12 assays",
+                  fontsize=10, color=MUTED, labelpad=8, linespacing=1.5)
     leg = ax.legend(frameon=False, fontsize=11, loc="lower left",
                     bbox_to_anchor=(0.0, 1.005), ncol=2, handlelength=1.3)
     for t in leg.get_texts():
         t.set_color(INK)
 
-    fig.subplots_adjust(left=0.205, right=0.995, top=0.875, bottom=0.165)
+    fig.subplots_adjust(left=0.205, right=0.995, top=0.875, bottom=0.205)
     fig.savefig(out_path, dpi=300, facecolor="white")
     plt.close(fig)
-    for lab, a, b in zip(labels, gm, nm):
+    for lab, a, b, (dm, lo, hi) in zip(labels, gm, nm, cis):
         print(f"wrote {out_path} | {lab.splitlines()[0]}: "
-              f"{a:.4f} vs {b:.4f} -> {a - b:+.4f}")
+              f"{a:.4f} vs {b:.4f} -> {a - b:+.4f} "
+              f"[{lo:+.4f}, {hi:+.4f}]")
 
 
 if __name__ == "__main__":

@@ -36,9 +36,9 @@ Mostly organismal fitness and enzyme activity. Ninety-five of ProteinGym's two h
 
 One real assay. Columns are residues, rows the substituted amino acid, outlined cells the test set.
 
-Under a random split, every test variant has a sibling at the same residue in training — that position is already seen.
+Under a random split every test variant has a sibling at the same residue in training.
 
-[~14 s]
+[~11 s]
 
 ### Build 2/4 — *Modulo*
 
@@ -54,17 +54,17 @@ Hold out a contiguous stretch and spatial leakage finally drops — sixty-one pe
 
 ### Build 4/4 — *Whole protein*
 
-Hold out the whole protein and both go to zero. These percentages are one assay; the line underneath gives the 95-assay means.
+Hold out the whole protein and both go to zero. These are one assay; the line underneath gives the 95-assay means.
 
-[~10 s]
+[~9 s]
 
 ## Slide 3 of 4 — The same network, with and without the contact graph
 
 ### Build 1/4 — *sequence into ESM-2*
 
-The design is deliberately minimal — I'm testing the evaluation, not the architecture. ESM-2's embedding already encodes what evolution tolerates at each position.
+The design is deliberately minimal — I'm testing the evaluation, not the architecture. ESM-2 already encodes what evolution tolerates at each position.
 
-[~10 s]
+[~9 s]
 
 ### Build 2/4 — *structure into the contact graph*
 
@@ -82,15 +82,15 @@ Attention lets each residue weigh its contacts rather than average them. The hea
 
 Then I delete the edges and change nothing else. That gap is what structure is worth. Top right, how this differs from PreMode and SSEmb.
 
-[~9 s. Point at the red dashed line]
+[~8 s. Point at the red dashed line]
 
 ## Slide 4 of 4 — Structure’s value is a property of the split
 
 ### Build 1/5 — *random*
 
-My two arms, graph against no edges, one dot per assay. Under a random split the graph is worth three thousandths of a Spearman correlation — the dots straddle zero.
+My two arms, graph against no edges, one dot per assay. Under a random split the graph is worth three thousandths of a Spearman correlation. The dots straddle zero.
 
-[~11 s]
+[~10 s]
 
 ### Build 2/5 — *modulo*
 
@@ -100,21 +100,21 @@ Close the same-position leak and the distribution shifts right: plus 0.022, winn
 
 ### Build 3/5 — *contiguous, and the leaderboard line*
 
-Contiguous, plus 0.026. Nothing about the structure changed — only the chance to ignore it. Not just my model: on ProteinGym's published numbers, plain one-hot ranks seventh of thirteen under a random split and last under contiguous.
+Contiguous, plus 0.026. Nothing about the structure changed — only the chance to ignore it. And on ProteinGym's own published numbers, plain one-hot ranks seventh of thirteen under a random split and last under contiguous.
 
-[~14 s. Slow down here]
+[~13 s. Slow down here]
 
 ### Build 4/5 — *across whole proteins*
 
-All of that was interpolation — held-out positions in a protein the model knows. For transfer I hold out whole homology groups. The graph is worth two thousandths.
+All of that was interpolation — positions held out of a protein the model knows. For transfer I hold out whole homology groups. Across all ninety-five, the graph is worth seven thousandths: still positive, but roughly a quarter of what it is worth within an assay, and that shortfall is significant.
 
-[~11 s]
+[~16 s]
 
-### Build 5/5 — *the two explanations, and the close*
+### Build 5/5 — *why it shrinks is still open, and the close*
 
-Two easy explanations both fail. If ESM-2 already carried the structure, removing it should make the graph pay — instead it costs 0.018. If the architecture couldn't use it, the mutation-conditioned readout should rescue it — it costs 0.009. So structure helps a model reach held-out positions, and does nothing for transfer. Which way it comes out is a property of the split. Thank you.
+Why it shrinks, I can't yet say. These three ablations run on twelve assays, and every interval is wide enough to swallow the effect it is testing. What survives is the measurement: the same graph, the same network, worth four times more when the protein is one the model already knows. Thank you.
 
-[~18 s]
+[~17 s]
 
 ---
 
@@ -166,7 +166,10 @@ leaderboards is 0.10 — fifty-four places of movement across thirteen methods."
 | 95-assay leakage 99.8% / 0% / 100% / 59% | `derived/logs/A5_leakage_full.log` |
 | Δ +0.003 / +0.022 / +0.026, win rates, Wilcoxon p | `derived/results/results_esm_{graph,noedge}_fullCV.json` |
 | one-hot 0.602 (7th of 13) → 0.019 | `derived/figures/leaderboard.csv`, `balanced_mean` |
-| LOGO 0.318 / 0.316 / +0.002, −0.018, −0.009 | `derived/results/*` — note `report.tex:324` still rounds this to 0.317 |
+| LOGO at 95 assays +0.007, 95% CI [−0.002, +0.015] | `scripts/16_logo_power.py` over `results_esm_{graph,noedge}_full.json` |
+| within-assay minus LOGO +0.019, p = 2e-4 | `scripts/16_logo_power.py`, paired difference of differences |
+| 12-assay arms +0.002 / −0.018 / −0.009 and their CIs | `scripts/16_logo_power.py` over `derived/results/*_subset*.json` |
+| per-assay gain vs leakage, r = +0.06 (p = 0.54) | `scripts/16_logo_power.py` |
 
 ## Rebuild
 

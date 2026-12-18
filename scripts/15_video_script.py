@@ -38,7 +38,7 @@ STEPS = {
     2: ["Random", "Modulo", "Contiguous", "Whole protein"],
     3: ["sequence into ESM-2", "structure into the contact graph", "GATv2 and head", "the ablation cut"],
     4: ["random", "modulo", "contiguous, and the leaderboard line",
-        "across whole proteins", "the two explanations, and the close"],
+        "across whole proteins", "why it shrinks is still open, and the close"],
 }
 spoken = sum(len(re.sub(r"\[[^\]]*\]", "", n).split()) for n in notes)
 
@@ -47,8 +47,9 @@ o.append("# Video script — *Structure vs. leakage in variant effect prediction
 o.append("Deep Patel · CS4762 Machine Learning for Functional Genomics\n")
 o.append("**4 logical slides · %d physical build slides · %d spoken words "
          "(~%d:%02d at 150 wpm, ~%d:%02d at 160).** The budget is 1 + 2N minutes for "
-         "N = 1 student, so 3:00.\n" % (len(notes), spoken, spoken // 150,
-         round(spoken % 150 / 150 * 60), spoken // 160, round(spoken % 160 / 160 * 60)))
+         "N = 1 student, so 3:00.\n" % ((len(notes), spoken)
+         + divmod(round(spoken / 150 * 60), 60)
+         + divmod(round(spoken / 160 * 60), 60)))
 o.append("Each physical slide adds one element and carries only its own line in "
          "the presenter notes, so what you read while recording is the words for "
          "what is on screen. Advance with the right arrow; every advance is a "
@@ -112,7 +113,10 @@ leaderboards is 0.10 — fifty-four places of movement across thirteen methods."
 | 95-assay leakage 99.8% / 0% / 100% / 59% | `derived/logs/A5_leakage_full.log` |
 | Δ +0.003 / +0.022 / +0.026, win rates, Wilcoxon p | `derived/results/results_esm_{graph,noedge}_fullCV.json` |
 | one-hot 0.602 (7th of 13) → 0.019 | `derived/figures/leaderboard.csv`, `balanced_mean` |
-| LOGO 0.318 / 0.316 / +0.002, −0.018, −0.009 | `derived/results/*` — note `report.tex:324` still rounds this to 0.317 |
+| LOGO at 95 assays +0.007, 95% CI [−0.002, +0.015] | `scripts/16_logo_power.py` over `results_esm_{graph,noedge}_full.json` |
+| within-assay minus LOGO +0.019, p = 2e-4 | `scripts/16_logo_power.py`, paired difference of differences |
+| 12-assay arms +0.002 / −0.018 / −0.009 and their CIs | `scripts/16_logo_power.py` over `derived/results/*_subset*.json` |
+| per-assay gain vs leakage, r = +0.06 (p = 0.54) | `scripts/16_logo_power.py` |
 
 ## Rebuild
 

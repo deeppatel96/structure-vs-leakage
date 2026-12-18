@@ -232,7 +232,7 @@ const EXP = { x: 1.50, y: 1.26, w: 10.32, h: 5.10 };   // PNGs are 1760 x 870
 logical(2, "Problem and data",
   "Random splits grade a model on variants it has already seen", [
   {
-    notes: "One real assay. Columns are residues, rows the substituted amino acid, outlined cells the test set.\n\nUnder a random split, every test variant has a sibling at the same residue in training — that position is already seen.\n\n[~14 s]",
+    notes: "One real assay. Columns are residues, rows the substituted amino acid, outlined cells the test set.\n\nUnder a random split every test variant has a sibling at the same residue in training.\n\n[~11 s]",
   },
   {
     notes: "ProteinGym's fix is to split by position. Same-residue leakage goes to zero — but every held-out residue still has a trained-on neighbour within eight ångströms. For a model built on that neighbourhood, the leak is total.\n\n[~15 s]",
@@ -250,7 +250,7 @@ logical(2, "Problem and data",
         isTextBox: true, margin: 0, valign: "middle", objectName: "assay-means",
       });
     },
-    notes: "Hold out the whole protein and both go to zero. These percentages are one assay; the line underneath gives the 95-assay means.\n\n[~10 s]",
+    notes: "Hold out the whole protein and both go to zero. These are one assay; the line underneath gives the 95-assay means.\n\n[~9 s]",
   },
 ], (s, k) => {
   const state = ["random", "modulo", "contiguous", "logo"][k];
@@ -278,7 +278,7 @@ logical(3, "Method", "The same network, with and without the contact graph", [
       });
       arrow(s, 2.5, 2.27, 2.95, 2.27, "a-seq-esm");
     },
-    notes: "The design is deliberately minimal — I'm testing the evaluation, not the architecture. ESM-2's embedding already encodes what evolution tolerates at each position.\n\n[~10 s]",
+    notes: "The design is deliberately minimal — I'm testing the evaluation, not the architecture. ESM-2 already encodes what evolution tolerates at each position.\n\n[~9 s]",
   },
   {
     draw: (s) => {
@@ -346,7 +346,7 @@ logical(3, "Method", "The same network, with and without the contact graph", [
            objectName: "differs-list" });
       contribution(s, "the edges are the only difference between the two arms", 6.5);
     },
-    notes: "Then I delete the edges and change nothing else. That gap is what structure is worth. Top right, how this differs from PreMode and SSEmb.\n\n[~9 s. Point at the red dashed line]",
+    notes: "Then I delete the edges and change nothing else. That gap is what structure is worth. Top right, how this differs from PreMode and SSEmb.\n\n[~8 s. Point at the red dashed line]",
   },
 ]);
 
@@ -360,23 +360,23 @@ logical(3, "Method", "The same network, with and without the contact graph", [
  */
 
 const PAIRED = { x: 1.20, y: 1.36, w: 10.90, h: 5.04 };
-const LOGOF  = { x: 1.55, y: 1.40, w: 10.20, h: 4.67 };  // 8.36 x 3.83, enlarged
+const LOGOF  = { x: 1.85, y: 1.34, w: 9.60, h: 4.40 };   // 8.36 x 3.83, enlarged
 
 logical(4, "Results", "Structure’s value is a property of the split", [
   {
-    notes: "My two arms, graph against no edges, one dot per assay. Under a random split the graph is worth three thousandths of a Spearman correlation — the dots straddle zero.\n\n[~11 s]",
+    notes: "My two arms, graph against no edges, one dot per assay. Under a random split the graph is worth three thousandths of a Spearman correlation. The dots straddle zero.\n\n[~10 s]",
   },
   {
     notes: "Close the same-position leak and the distribution shifts right: plus 0.022, winning on eighty-three percent of assays instead of sixty-two.\n\n[~9 s]",
   },
   {
-    notes: "Contiguous, plus 0.026. Nothing about the structure changed — only the chance to ignore it. Not just my model: on ProteinGym's published numbers, plain one-hot ranks seventh of thirteen under a random split and last under contiguous.\n\n[~14 s. Slow down here]",
+    notes: "Contiguous, plus 0.026. Nothing about the structure changed — only the chance to ignore it. And on ProteinGym's own published numbers, plain one-hot ranks seventh of thirteen under a random split and last under contiguous.\n\n[~13 s. Slow down here]",
   },
   {
-    notes: "All of that was interpolation — held-out positions in a protein the model knows. For transfer I hold out whole homology groups. The graph is worth two thousandths.\n\n[~11 s]",
+    notes: "All of that was interpolation — positions held out of a protein the model knows. For transfer I hold out whole homology groups. Across all ninety-five, the graph is worth seven thousandths: still positive, but roughly a quarter of what it is worth within an assay, and that shortfall is significant.\n\n[~16 s]",
   },
   {
-    notes: "Two easy explanations both fail. If ESM-2 already carried the structure, removing it should make the graph pay — instead it costs 0.018. If the architecture couldn't use it, the mutation-conditioned readout should rescue it — it costs 0.009. So structure helps a model reach held-out positions, and does nothing for transfer. Which way it comes out is a property of the split. Thank you.\n\n[~18 s]",
+    notes: "Why it shrinks, I can't yet say. These three ablations run on twelve assays, and every interval is wide enough to swallow the effect it is testing. What survives is the measurement: the same graph, the same network, worth four times more when the protein is one the model already knows. Thank you.\n\n[~17 s]",
   },
 ], (s, k) => {
   // Both pills live here, not in a step: step drawings are cumulative, so a
@@ -391,8 +391,18 @@ logical(4, "Results", "Structure’s value is a property of the split", [
   } else {
     s.addImage({ path: FIG + "/fig_slide_logo_" + (k - 2) + ".png", ...LOGOF,
                  objectName: "logo-fig" });
+    s.addText([
+      { text: "Across all 95 assays, leave-one-group-out: ", options: {} },
+      { text: "+0.007", options: { bold: true, color: NAVY } },
+      { text: "  (95% CI −0.002 to +0.015)  —  against +0.026 within assays. "
+              + "The three arms above, on 12 assays, cannot say why.", options: {} },
+    ], {
+      x: 1.00, y: 6.12, w: 11.33, h: 0.26, fontSize: 10.5, color: INK,
+      align: "center", valign: "middle", isTextBox: true, margin: 0,
+      objectName: "logo-95",
+    });
     if (k === 4) {
-      contribution(s, "Interpolation, not transfer — and a leaky benchmark cannot measure either", 6.52);
+      contribution(s, "The same graph is worth four times more when the protein is already known", 6.52);
       s.addText("github.com/deeppatel96/structure-vs-leakage", {
         x: 8.60, y: 6.52, w: 4.22, h: 0.26, fontSize: 10.5, color: TEAL, align: "right",
         valign: "middle", isTextBox: true, margin: 0, objectName: "repo-link",
