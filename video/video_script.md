@@ -2,7 +2,7 @@
 
 Deep Patel · CS4762 Machine Learning for Functional Genomics
 
-**4 logical slides · 16 physical build slides · 448 spoken words (~2:59 at 150 wpm, ~2:48 at 160).** The budget is 1 + 2N minutes for N = 1 student, so 3:00.
+**4 logical slides · 16 physical build slides · 449 spoken words (~3:00 at 150 wpm, ~2:48 at 160).** The budget is 1 + 2N minutes for N = 1 student, so 3:00.
 
 Each physical slide adds one element and carries only its own line in the presenter notes, so what you read while recording is the words for what is on screen. Advance with the right arrow; every advance is a build, never a new topic.
 
@@ -26,7 +26,7 @@ Deep mutational scanning measures them directly: about nineteen substitutions at
 
 ### Build 3/3 — *what the assays measure*
 
-Mostly organismal fitness and enzyme activity. Ninety-five of ProteinGym's two hundred seventeen survive my length and size filters.
+Mostly organismal fitness and enzyme activity. Ninety-five of two hundred seventeen survive my filters.
 
 [~7 s]
 
@@ -80,15 +80,15 @@ Attention lets each residue weigh its contacts rather than average them. The hea
 
 ### Build 4/4 — *the ablation cut*
 
-Then I delete the edges and change nothing else. That gap is what structure is worth. Top right, how this differs from PreMode and SSEmb.
+Then I delete the edges and change nothing else. That gap is what structure is worth. Scoring after message passing, not through it, made this model a hundred times cheaper to train than my per-variant prototype.
 
-[~8 s. Point at the red dashed line]
+[~12 s. Point at the red dashed line]
 
 ## Slide 4 of 4 — Structure’s value is a property of the split
 
 ### Build 1/5 — *random*
 
-My two arms, graph against no edges, one dot per assay. Under a random split the graph is worth three thousandths of a Spearman correlation. The dots straddle zero.
+My two arms, graph against no edges, one dot per assay. Under a random split the graph is worth three thousandths. The dots straddle zero.
 
 [~10 s]
 
@@ -100,21 +100,21 @@ Close the same-position leak and the distribution shifts right: plus 0.022, winn
 
 ### Build 3/5 — *contiguous, and the leaderboard line*
 
-Contiguous, plus 0.026. Nothing about the structure changed — only the chance to ignore it. And on ProteinGym's own published numbers, plain one-hot ranks seventh of thirteen under a random split and last under contiguous.
+Contiguous, plus 0.026. Nothing about the structure changed — only the chance to ignore it. On ProteinGym's published numbers, plain one-hot ranks seventh of thirteen under a random split and last under contiguous.
 
 [~13 s. Slow down here]
 
 ### Build 4/5 — *across whole proteins*
 
-All of that was interpolation — positions held out of a protein the model knows. For transfer I hold out whole homology groups. Across all ninety-five, the graph is worth seven thousandths: still positive, but roughly a quarter of what it is worth within an assay, and that shortfall is significant.
+All of that was interpolation — positions held out of a protein the model knows. For transfer I hold out whole homology groups. Across ninety-five assays the graph is worth seven thousandths: still positive, but nineteen thousandths less, paired, than it earns within an assay.
 
-[~16 s]
+[~15 s]
 
 ### Build 5/5 — *why it shrinks is still open, and the close*
 
-Why it shrinks, I can't yet say. These three ablations run on twelve assays, and every interval is wide enough to swallow the effect it is testing. What survives is the measurement: the same graph, the same network, worth four times more when the protein is one the model already knows. Thank you.
+Why it shrinks, I can't yet say — these ablations run on twelve assays, and every interval is wide enough to swallow the effect it tests. And it is single-seed: the shift is about twice the run-to-run noise. What survives is the measurement — the same graph, the same network, worth less when the protein is new. Thank you.
 
-[~17 s]
+[~19 s]
 
 ---
 
@@ -146,8 +146,8 @@ Cut, in this order:
 1. Slide 3 build 3 (attention and head) — the diagram already carries it.
 2. Slide 1 build 3 (what the assays measure).
 3. Slide 2 build 3 (contiguous) — the figure still changes on screen.
-4. On slide 4 build 5, drop the mutation-conditioned-readout sentence and keep
-   the ESM-2 one.
+4. On slide 4 build 5, drop the single-seed sentence -- but only if you must;
+   it is the honest caveat on the headline.
 
 ## If you run short
 
@@ -164,9 +164,11 @@ leaderboards is 0.10 — fifty-four places of movement across thirteen methods."
 | explorer: 87 residues, 1,653 variants, 372 contacts | `derived/graphs/A0A247D711_LISMN.npz` + the CV-fold CSV |
 | one-assay leakage 100/100, 0/100, 0/61.1, 0/0 | recomputed by `scripts/14_explorer_shots.py` |
 | 95-assay leakage 99.8% / 0% / 100% / 59% | `derived/logs/A5_leakage_full.log` |
-| Δ +0.003 / +0.022 / +0.026, win rates, Wilcoxon p | `derived/results/results_esm_{graph,noedge}_fullCV.json` |
+| Δ +0.003 / +0.022 / +0.026, win rates, paired CIs | `derived/results/results_esm_{graph,noedge}_fullCV.json` |
 | one-hot 0.602 (7th of 13) → 0.019 | `derived/figures/leaderboard.csv`, `balanced_mean` |
-| LOGO at 95 assays +0.007, 95% CI [−0.002, +0.015] | `scripts/16_logo_power.py` over `results_esm_{graph,noedge}_full.json` |
+| LOGO at 95 assays +0.007, cluster CI [−0.002, +0.016] | `scripts/16_logo_power.py` over `results_esm_{graph,noedge}_full.json` |
+| single-seed shift is ~2x run-to-run noise | `scripts/16_logo_power.py`, section 5 |
+| 100x cheaper = this design vs my own per-variant prototype | `report/report.tex` S2.2, 9 s/step measurement |
 | within-assay minus LOGO +0.019, p = 2e-4 | `scripts/16_logo_power.py`, paired difference of differences |
 | 12-assay arms +0.002 / −0.018 / −0.009 and their CIs | `scripts/16_logo_power.py` over `derived/results/*_subset*.json` |
 | per-assay gain vs leakage, r = +0.06 (p = 0.54) | `scripts/16_logo_power.py` |

@@ -221,6 +221,11 @@ def fig_paired(graph_json, noedge_json, out_path, delta_csv=None,
         mean = float(d.mean())
         wins = int((d > 0).sum())
         _, p = wilcoxon(d)
+        # 95% CI on the paired mean. The Wilcoxon p is computed for the
+        # printout only -- it describes assays within ONE training run, so it
+        # is not the number to put on a slide.
+        se = float(d.std(ddof=1)) / math.sqrt(len(d))
+        ci = (mean - 1.986 * se, mean + 1.986 * se)
         stats[reg] = (mean, wins, len(d), p)
 
         pct = 100 * wins / len(d)
@@ -245,10 +250,10 @@ def fig_paired(graph_json, noedge_json, out_path, delta_csv=None,
             ax.text(1.013, 0.34, f"{pct:.0f}%", transform=ax.transAxes,
                     ha="left", va="center", fontsize=15, fontweight="bold",
                     color=TEAL if pct >= 75 else MUTED)
-            exp = int(np.floor(np.log10(p)))
-            ax.text(1.013, 0.03, f"p = {p / 10 ** exp:.0f}e{exp}",
+            ax.text(1.013, 0.03,
+                    f"95% CI {ci[0]:+.3f} to {ci[1]:+.3f}",
                     transform=ax.transAxes, ha="left", va="center",
-                    fontsize=9.5, color=MUTED)
+                    fontsize=9, color=MUTED)
 
         ax.set_ylim(-0.75, 0.95)
         ax.set_yticks([])
@@ -267,7 +272,7 @@ def fig_paired(graph_json, noedge_json, out_path, delta_csv=None,
             if r in balanced)
         fig.text(0.088, 0.012, note, fontsize=9, color=MUTED, ha="left")
 
-    fig.subplots_adjust(left=0.135, right=0.845, top=0.965, bottom=0.175,
+    fig.subplots_adjust(left=0.125, right=0.815, top=0.965, bottom=0.175,
                         hspace=0.18)
     fig.savefig(out_path, dpi=300, facecolor="white")
     plt.close(fig)

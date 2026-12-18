@@ -221,7 +221,7 @@ logical(1, "Problem and data",
         valign: "middle", isTextBox: true, margin: 0, objectName: "data-strip-rest",
       });
     },
-    notes: "Mostly organismal fitness and enzyme activity. Ninety-five of ProteinGym's two hundred seventeen survive my length and size filters.\n\n[~7 s]",
+    notes: "Mostly organismal fitness and enzyme activity. Ninety-five of two hundred seventeen survive my filters.\n\n[~7 s]",
   },
 ]);
 
@@ -338,7 +338,7 @@ logical(3, "Method", "The same network, with and without the contact graph", [
         isTextBox: true, margin: 0, valign: "middle", objectName: "differs-head",
       });
       s.addText([
-        { text: "vs PreMode: score after, not through — ~100× cheaper", options: { bullet: { indent: 10 }, breakLine: true } },
+        { text: "vs PreMode: score after message passing, not through it", options: { bullet: { indent: 10 }, breakLine: true } },
         { text: "vs PreMode: positions and groups held out, not random", options: { bullet: { indent: 10 }, breakLine: true } },
         { text: "vs SSEmb: supervised, single-sequence, no alignment", options: { bullet: { indent: 10 } } },
       ], { x: 9.27, y: 1.88, w: 3.4, h: 0.72, fontSize: 9.5, color: INK, isTextBox: true,
@@ -346,7 +346,7 @@ logical(3, "Method", "The same network, with and without the contact graph", [
            objectName: "differs-list" });
       contribution(s, "the edges are the only difference between the two arms", 6.5);
     },
-    notes: "Then I delete the edges and change nothing else. That gap is what structure is worth. Top right, how this differs from PreMode and SSEmb.\n\n[~8 s. Point at the red dashed line]",
+    notes: "Then I delete the edges and change nothing else. That gap is what structure is worth. Scoring after message passing, not through it, made this model a hundred times cheaper to train than my per-variant prototype.\n\n[~12 s. Point at the red dashed line]",
   },
 ]);
 
@@ -364,19 +364,19 @@ const LOGOF  = { x: 1.85, y: 1.34, w: 9.60, h: 4.40 };   // 8.36 x 3.83, enlarge
 
 logical(4, "Results", "Structure’s value is a property of the split", [
   {
-    notes: "My two arms, graph against no edges, one dot per assay. Under a random split the graph is worth three thousandths of a Spearman correlation. The dots straddle zero.\n\n[~10 s]",
+    notes: "My two arms, graph against no edges, one dot per assay. Under a random split the graph is worth three thousandths. The dots straddle zero.\n\n[~10 s]",
   },
   {
     notes: "Close the same-position leak and the distribution shifts right: plus 0.022, winning on eighty-three percent of assays instead of sixty-two.\n\n[~9 s]",
   },
   {
-    notes: "Contiguous, plus 0.026. Nothing about the structure changed — only the chance to ignore it. And on ProteinGym's own published numbers, plain one-hot ranks seventh of thirteen under a random split and last under contiguous.\n\n[~13 s. Slow down here]",
+    notes: "Contiguous, plus 0.026. Nothing about the structure changed — only the chance to ignore it. On ProteinGym's published numbers, plain one-hot ranks seventh of thirteen under a random split and last under contiguous.\n\n[~13 s. Slow down here]",
   },
   {
-    notes: "All of that was interpolation — positions held out of a protein the model knows. For transfer I hold out whole homology groups. Across all ninety-five, the graph is worth seven thousandths: still positive, but roughly a quarter of what it is worth within an assay, and that shortfall is significant.\n\n[~16 s]",
+    notes: "All of that was interpolation — positions held out of a protein the model knows. For transfer I hold out whole homology groups. Across ninety-five assays the graph is worth seven thousandths: still positive, but nineteen thousandths less, paired, than it earns within an assay.\n\n[~15 s]",
   },
   {
-    notes: "Why it shrinks, I can't yet say. These three ablations run on twelve assays, and every interval is wide enough to swallow the effect it is testing. What survives is the measurement: the same graph, the same network, worth four times more when the protein is one the model already knows. Thank you.\n\n[~17 s]",
+    notes: "Why it shrinks, I can't yet say — these ablations run on twelve assays, and every interval is wide enough to swallow the effect it tests. And it is single-seed: the shift is about twice the run-to-run noise. What survives is the measurement — the same graph, the same network, worth less when the protein is new. Thank you.\n\n[~19 s]",
   },
 ], (s, k) => {
   // Both pills live here, not in a step: step drawings are cumulative, so a
@@ -394,15 +394,15 @@ logical(4, "Results", "Structure’s value is a property of the split", [
     s.addText([
       { text: "Across all 95 assays, leave-one-group-out: ", options: {} },
       { text: "+0.007", options: { bold: true, color: NAVY } },
-      { text: "  (95% CI −0.002 to +0.015)  —  against +0.026 within assays. "
-              + "The three arms above, on 12 assays, cannot say why.", options: {} },
+      { text: "  (95% CI −0.002 to +0.016).  Single-seed: the within-assay "
+              + "shift is about twice the run-to-run training noise.", options: {} },
     ], {
       x: 1.00, y: 6.12, w: 11.33, h: 0.26, fontSize: 10.5, color: INK,
       align: "center", valign: "middle", isTextBox: true, margin: 0,
       objectName: "logo-95",
     });
     if (k === 4) {
-      contribution(s, "The same graph is worth four times more when the protein is already known", 6.52);
+      contribution(s, "Paired on the same assays: 0.019 less across proteins than within one", 6.52);
       s.addText("github.com/deeppatel96/structure-vs-leakage", {
         x: 8.60, y: 6.52, w: 4.22, h: 0.26, fontSize: 10.5, color: TEAL, align: "right",
         valign: "middle", isTextBox: true, margin: 0, objectName: "repo-link",
