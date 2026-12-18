@@ -2,7 +2,7 @@
 
 Deep Patel · CS4762 Machine Learning for Functional Genomics
 
-**4 logical slides · 16 physical build slides · 449 spoken words (~3:00 at 150 wpm, ~2:48 at 160).** The budget is 1 + 2N minutes for N = 1 student, so 3:00.
+**4 logical slides · 16 physical build slides · 455 spoken words (~3:02 at 150 wpm, ~2:51 at 160).** The budget is 1 + 2N minutes for N = 1 student, so 3:00.
 
 Each physical slide adds one element and carries only its own line in the presenter notes, so what you read while recording is the words for what is on screen. Advance with the right arrow; every advance is a build, never a new topic.
 
@@ -20,7 +20,7 @@ Hi, I'm Deep Patel. Most missense variants have no interpretation — in BRCA1, 
 
 ### Build 2/3 — *what DMS measures, and the data*
 
-Deep mutational scanning measures them directly: about nineteen substitutions at every residue. ProteinGym collects ninety-five such assays — half a million variants, seventy-six proteins.
+Deep mutational scanning measures them directly — about nineteen substitutions at every residue. ProteinGym collects ninety-five: half a million variants, seventy-six proteins.
 
 [~12 s]
 
@@ -34,7 +34,7 @@ Mostly organismal fitness and enzyme activity. Ninety-five of two hundred sevent
 
 ### Build 1/4 — *Random*
 
-One real assay. Columns are residues, rows the substituted amino acid, outlined cells the test set.
+One real assay: columns are residues, rows substitutions, outlined cells the test set.
 
 Under a random split every test variant has a sibling at the same residue in training.
 
@@ -54,15 +54,15 @@ Hold out a contiguous stretch and spatial leakage finally drops — sixty-one pe
 
 ### Build 4/4 — *Whole protein*
 
-Hold out the whole protein and both go to zero. These are one assay; the line underneath gives the 95-assay means.
+Hold out the whole protein and both go to zero. These numbers are one assay. A controlled test says what the leak is worth: same training-set size, same test variants, only the positions moved — sitting where the test variants sit is worth 0.184 Spearman, on ninety-four of ninety-five assays.
 
-[~9 s]
+[~20 s. This is the strongest number in the talk]
 
 ## Slide 3 of 4 — The same network, with and without the contact graph
 
 ### Build 1/4 — *sequence into ESM-2*
 
-The design is deliberately minimal — I'm testing the evaluation, not the architecture. ESM-2 already encodes what evolution tolerates at each position.
+The design is deliberately minimal — I'm testing the evaluation, not the architecture. ESM-2 encodes what evolution tolerates at each position.
 
 [~9 s]
 
@@ -74,13 +74,13 @@ Structure enters here: nodes are residues, edges join alpha carbons within eight
 
 ### Build 3/4 — *GATv2 and head*
 
-Attention lets each residue weigh its contacts rather than average them. The head scores the variant, and I grade each assay by Spearman correlation.
+Attention lets each residue weigh its contacts rather than average them. Every assay is graded by Spearman correlation.
 
 [~9 s]
 
 ### Build 4/4 — *the ablation cut*
 
-Then I delete the edges and change nothing else. That gap is what structure is worth. Scoring after message passing, not through it, made this model a hundred times cheaper to train than my per-variant prototype.
+Then I delete the edges and change nothing else — that gap is what structure is worth. Scoring after message passing, not through it, made this a hundred times cheaper to train than my per-variant prototype.
 
 [~12 s. Point at the red dashed line]
 
@@ -88,7 +88,7 @@ Then I delete the edges and change nothing else. That gap is what structure is w
 
 ### Build 1/5 — *random*
 
-My two arms, graph against no edges, one dot per assay. Under a random split the graph is worth three thousandths. The dots straddle zero.
+Graph against no edges, one dot per assay. Under a random split the graph is worth three thousandths — the dots straddle zero.
 
 [~10 s]
 
@@ -100,19 +100,19 @@ Close the same-position leak and the distribution shifts right: plus 0.022, winn
 
 ### Build 3/5 — *contiguous, and the leaderboard line*
 
-Contiguous, plus 0.026. Nothing about the structure changed — only the chance to ignore it. On ProteinGym's published numbers, plain one-hot ranks seventh of thirteen under a random split and last under contiguous.
+Contiguous, plus 0.026. Nothing about the structure changed — only the chance to ignore it. On ProteinGym's published numbers, plain one-hot drops from seventh of thirteen to last.
 
 [~13 s. Slow down here]
 
 ### Build 4/5 — *across whole proteins*
 
-All of that was interpolation — positions held out of a protein the model knows. For transfer I hold out whole homology groups. Across ninety-five assays the graph is worth seven thousandths: still positive, but nineteen thousandths less, paired, than it earns within an assay.
+All of that was interpolation — positions held out of a protein the model knows. For transfer I hold out whole homology groups. Across ninety-five assays the graph is worth seven thousandths: nineteen thousandths less than it earns within an assay, paired on the same assays.
 
 [~15 s]
 
 ### Build 5/5 — *why it shrinks is still open, and the close*
 
-Why it shrinks, I can't yet say — these ablations run on twelve assays, and every interval is wide enough to swallow the effect it tests. And it is single-seed: the shift is about twice the run-to-run noise. What survives is the measurement — the same graph, the same network, worth less when the protein is new. Thank you.
+Why it shrinks, I can't yet say — these ablations run on twelve assays, where every interval is too wide to decide. And all of it is single-seed: the shift is about twice the run-to-run noise. What survives is the measurement — the same network, worth less when the protein is new. Thank you.
 
 [~19 s]
 

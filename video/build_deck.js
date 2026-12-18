@@ -206,7 +206,7 @@ logical(1, "Problem and data",
       stat(s, { name: "s3", x: 10.70, y: 3.92, w: 1.05, big: "76", small: "proteins" });
       stat(s, { name: "s4", x: 11.90, y: 3.92, w: 0.92, big: "65", small: "homology\ngroups" });
     },
-    notes: "Deep mutational scanning measures them directly: about nineteen substitutions at every residue. ProteinGym collects ninety-five such assays — half a million variants, seventy-six proteins.\n\n[~12 s]",
+    notes: "Deep mutational scanning measures them directly — about nineteen substitutions at every residue. ProteinGym collects ninety-five: half a million variants, seventy-six proteins.\n\n[~12 s]",
   },
   {
     draw: (s) => {
@@ -227,12 +227,12 @@ logical(1, "Problem and data",
 
 /* ======================= 2 : how the benchmark is graded ================= */
 
-const EXP = { x: 1.50, y: 1.26, w: 10.32, h: 5.10 };   // PNGs are 1760 x 870
+const EXP = { x: 1.83, y: 1.22, w: 9.67, h: 4.78 };   // PNGs are 1760 x 870
 
 logical(2, "Problem and data",
   "Random splits grade a model on variants it has already seen", [
   {
-    notes: "One real assay. Columns are residues, rows the substituted amino acid, outlined cells the test set.\n\nUnder a random split every test variant has a sibling at the same residue in training.\n\n[~11 s]",
+    notes: "One real assay: columns are residues, rows substitutions, outlined cells the test set.\n\nUnder a random split every test variant has a sibling at the same residue in training.\n\n[~11 s]",
   },
   {
     notes: "ProteinGym's fix is to split by position. Same-residue leakage goes to zero — but every held-out residue still has a trained-on neighbour within eight ångströms. For a model built on that neighbourhood, the leak is total.\n\n[~15 s]",
@@ -244,20 +244,21 @@ logical(2, "Problem and data",
     draw: (s) => {
       s.addText([
         { text: "Across all 95 assays: ", options: { bold: true, color: NAVY } },
-        { text: "same-residue leakage 99.8% under random and 0% once positions are split, but 8 Å neighbour leakage stays at 100% under modulo and 59% under contiguous.", options: {} },
+        { text: "same-residue leakage 99.8% under random, 0% once positions are split; 8 Å neighbour leakage 100% under modulo — 70% after deleting backbone contacts — and 59% under contiguous.", options: {} },
       ], {
-        x: 0.55, y: 6.66, w: 12.27, h: 0.28, fontSize: 10.5, color: MUTED,
+        x: 0.55, y: 6.30, w: 12.27, h: 0.28, fontSize: 10.5, color: MUTED,
         isTextBox: true, margin: 0, valign: "middle", objectName: "assay-means",
       });
+      contribution(s, "Controlled test, training-set size held fixed: sitting at the test positions is worth +0.184 Spearman, on 94 of 95 assays", 6.62);
     },
-    notes: "Hold out the whole protein and both go to zero. These are one assay; the line underneath gives the 95-assay means.\n\n[~9 s]",
+    notes: "Hold out the whole protein and both go to zero. These numbers are one assay. A controlled test says what the leak is worth: same training-set size, same test variants, only the positions moved — sitting where the test variants sit is worth 0.184 Spearman, on ninety-four of ninety-five assays.\n\n[~20 s. This is the strongest number in the talk]",
   },
 ], (s, k) => {
   const state = ["random", "modulo", "contiguous", "logo"][k];
   s.addImage({ path: FIG + "/fig_explorer_" + state + ".png", ...EXP,
                objectName: "explorer" });
   s.addText("one assay — A0A247D711_LISMN, 87 residues, 1,653 measured substitutions, 372 contacts at 8 Å", {
-    x: 1.50, y: 6.38, w: 10.32, h: 0.26, fontSize: 9.5, color: "8A97A6",
+    x: 1.83, y: 6.02, w: 9.67, h: 0.26, fontSize: 9.5, color: "8A97A6",
     isTextBox: true, margin: 0, valign: "middle", align: "center",
     objectName: "explorer-cap",
   });
@@ -278,7 +279,7 @@ logical(3, "Method", "The same network, with and without the contact graph", [
       });
       arrow(s, 2.5, 2.27, 2.95, 2.27, "a-seq-esm");
     },
-    notes: "The design is deliberately minimal — I'm testing the evaluation, not the architecture. ESM-2 already encodes what evolution tolerates at each position.\n\n[~9 s]",
+    notes: "The design is deliberately minimal — I'm testing the evaluation, not the architecture. ESM-2 encodes what evolution tolerates at each position.\n\n[~9 s]",
   },
   {
     draw: (s) => {
@@ -316,7 +317,7 @@ logical(3, "Method", "The same network, with and without the contact graph", [
       arrow(s, 8.55, 3.59, 9.1, 3.59, "a-gat-head");
       arrow(s, 10.95, 3.59, 11.5, 3.59, "a-head-out");
     },
-    notes: "Attention lets each residue weigh its contacts rather than average them. The head scores the variant, and I grade each assay by Spearman correlation.\n\n[~9 s]",
+    notes: "Attention lets each residue weigh its contacts rather than average them. Every assay is graded by Spearman correlation.\n\n[~9 s]",
   },
   {
     draw: (s) => {
@@ -346,7 +347,7 @@ logical(3, "Method", "The same network, with and without the contact graph", [
            objectName: "differs-list" });
       contribution(s, "the edges are the only difference between the two arms", 6.5);
     },
-    notes: "Then I delete the edges and change nothing else. That gap is what structure is worth. Scoring after message passing, not through it, made this model a hundred times cheaper to train than my per-variant prototype.\n\n[~12 s. Point at the red dashed line]",
+    notes: "Then I delete the edges and change nothing else — that gap is what structure is worth. Scoring after message passing, not through it, made this a hundred times cheaper to train than my per-variant prototype.\n\n[~12 s. Point at the red dashed line]",
   },
 ]);
 
@@ -364,19 +365,19 @@ const LOGOF  = { x: 1.85, y: 1.34, w: 9.60, h: 4.40 };   // 8.36 x 3.83, enlarge
 
 logical(4, "Results", "Structure’s value is a property of the split", [
   {
-    notes: "My two arms, graph against no edges, one dot per assay. Under a random split the graph is worth three thousandths. The dots straddle zero.\n\n[~10 s]",
+    notes: "Graph against no edges, one dot per assay. Under a random split the graph is worth three thousandths — the dots straddle zero.\n\n[~10 s]",
   },
   {
     notes: "Close the same-position leak and the distribution shifts right: plus 0.022, winning on eighty-three percent of assays instead of sixty-two.\n\n[~9 s]",
   },
   {
-    notes: "Contiguous, plus 0.026. Nothing about the structure changed — only the chance to ignore it. On ProteinGym's published numbers, plain one-hot ranks seventh of thirteen under a random split and last under contiguous.\n\n[~13 s. Slow down here]",
+    notes: "Contiguous, plus 0.026. Nothing about the structure changed — only the chance to ignore it. On ProteinGym's published numbers, plain one-hot drops from seventh of thirteen to last.\n\n[~13 s. Slow down here]",
   },
   {
-    notes: "All of that was interpolation — positions held out of a protein the model knows. For transfer I hold out whole homology groups. Across ninety-five assays the graph is worth seven thousandths: still positive, but nineteen thousandths less, paired, than it earns within an assay.\n\n[~15 s]",
+    notes: "All of that was interpolation — positions held out of a protein the model knows. For transfer I hold out whole homology groups. Across ninety-five assays the graph is worth seven thousandths: nineteen thousandths less than it earns within an assay, paired on the same assays.\n\n[~15 s]",
   },
   {
-    notes: "Why it shrinks, I can't yet say — these ablations run on twelve assays, and every interval is wide enough to swallow the effect it tests. And it is single-seed: the shift is about twice the run-to-run noise. What survives is the measurement — the same graph, the same network, worth less when the protein is new. Thank you.\n\n[~19 s]",
+    notes: "Why it shrinks, I can't yet say — these ablations run on twelve assays, where every interval is too wide to decide. And all of it is single-seed: the shift is about twice the run-to-run noise. What survives is the measurement — the same network, worth less when the protein is new. Thank you.\n\n[~19 s]",
   },
 ], (s, k) => {
   // Both pills live here, not in a step: step drawings are cumulative, so a
