@@ -152,23 +152,28 @@ def fig_datastrip(selected_path, reference_csv, out_path):
     items = sorted(kinds.items(), key=lambda kv: -kv[1])
     total = sum(v for _, v in items)
 
-    shades = [TEAL, "#3E8FAC", "#6FAEC4", "#A3CBD9", PALE]
-    fig, ax = plt.subplots(figsize=(4.6, 0.46), dpi=400)
+    shades = [TEAL, "#3E8FAC", "#6FAEC4", "#A3CBD9", "#C9DCE6"]
+    fig, ax = plt.subplots(figsize=(7.6, 0.44), dpi=400)
     left, small = 0.0, []
     for (label, v), col in zip(items, shades):
         ax.barh(0, v, left=left, height=0.56, color=col, linewidth=0)
         pretty = _re.sub(r"(?<=[a-z])(?=[A-Z])", " ",
                          label.replace("_", " ")).capitalize()
-        if v / total > 0.09:
+        if v / total > 0.085:
             ax.text(left + v / 2, 0, f"{pretty}  {v}", ha="center",
-                    va="center", fontsize=6.4, color="white",
+                    va="center", fontsize=6.0, color="white",
                     fontweight="bold")
         else:
+            # Too narrow for a label inside -- collected and printed once,
+            # right-aligned underneath, so the strip needs no sidecar text.
             small.append(f"{pretty.lower()} {v}")
         left += v
+    if small:
+        ax.text(total, -0.42, "plus " + "  \u00b7  ".join(small), ha="right",
+                va="top", fontsize=5.4, color="#8A97A6")
 
     ax.set_xlim(0, total)
-    ax.set_ylim(-0.33, 0.33)
+    ax.set_ylim(-0.95, 0.33)
     ax.axis("off")
     fig.subplots_adjust(left=0.004, right=0.996, top=0.98, bottom=0.02)
     fig.savefig(out_path, dpi=300, transparent=True)
@@ -229,6 +234,13 @@ def fig_paired(graph_json, noedge_json, out_path, delta_csv=None,
         stats[reg] = (mean, wins, len(d), p)
 
         pct = 100 * wins / len(d)
+        if not shown:
+            # Keep the row's frame on screen rather than leaving a hole: the
+            # axes are pinned across builds, so an empty row reads as a bug.
+            ax.axvline(0, color="#EDF1F5", lw=1.3, zorder=1)
+            ax.text(-0.012, 0.5, REGIME_LABEL[reg], transform=ax.transAxes,
+                    ha="right", va="center", fontsize=13.5, color="#C9D3DD",
+                    fontweight="bold")
         if shown:
             y = rng.normal(0, 0.085, len(d))
             ax.axvline(0, color="#C3CEDA", lw=1.3, zorder=1)
@@ -254,6 +266,15 @@ def fig_paired(graph_json, noedge_json, out_path, delta_csv=None,
                     f"95% CI {ci[0]:+.3f} to {ci[1]:+.3f}",
                     transform=ax.transAxes, ha="left", va="center",
                     fontsize=9, color=MUTED)
+            if reg == "random" and reg in balanced:
+                # A plain-mean CI that clears zero by a thousandth invites the
+                # wrong reading. Say that the sign flips with the convention.
+                ax.text(1.013, -0.22,
+                        f"{balanced[reg]:+.3f} type-balanced:\n"
+                        "the sign flips with\nthe averaging convention",
+                        transform=ax.transAxes, ha="left", va="top",
+                        fontsize=8, color="#8A97A6", linespacing=1.25,
+                        style="italic")
 
         ax.set_ylim(-0.75, 0.95)
         ax.set_yticks([])

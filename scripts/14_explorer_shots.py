@@ -161,14 +161,14 @@ def grid_svg(d, state):
     # amino-acid row labels
     for a, i in row.items():
         parts.append(
-            '<text x="%d" y="%.1f" font-size="12" fill="%s" text-anchor="end" '
+            '<text x="%d" y="%.1f" font-size="14" fill="%s" text-anchor="end" '
             'font-family="IBM Plex Mono, Menlo, monospace">%s</text>'
             % (PAD_L - 7, PAD_T + i * CELL_H + CELL_H / 2 + 4, MUTED, a))
 
     # position ruler
     for p in range(10, n + 1, 10):
         parts.append(
-            '<text x="%.1f" y="%d" font-size="11" fill="%s" text-anchor="middle" '
+            '<text x="%.1f" y="%d" font-size="13" fill="%s" text-anchor="middle" '
             'font-family="IBM Plex Mono, Menlo, monospace">%d</text>'
             % (PAD_L + (p - 0.5) * CELL_W, PAD_T - 10, MUTED, p))
 
@@ -228,25 +228,25 @@ def page(d, state):
         padding:20px 22px 18px}
  .panel-head{display:flex;align-items:center;justify-content:space-between;
              padding-bottom:14px;border-bottom:1px solid #edf0f3;margin-bottom:16px}
- .panel-title{font-size:19px;font-weight:600;letter-spacing:-.01em}
+ .panel-title{font-size:21px;font-weight:600;letter-spacing:-.01em}
  .segs{display:flex;gap:2px;background:#eef1f4;border-radius:7px;padding:3px}
- .seg{font:500 13px/1 'IBM Plex Sans',sans-serif;color:#55657A;background:none;
+ .seg{font:500 14.5px/1 'IBM Plex Sans',sans-serif;color:#55657A;background:none;
       border:0;border-radius:5px;padding:8px 15px}
  .seg.on{background:#fff;color:#2a78d6;box-shadow:0 1px 2px rgba(15,27,45,.14);font-weight:600}
  .lower{display:flex;gap:26px;margin-top:14px;align-items:flex-start}
- .sub{font:600 11px/1 'IBM Plex Sans',sans-serif;letter-spacing:.09em;
+ .sub{font:600 12.5px/1 'IBM Plex Sans',sans-serif;letter-spacing:.09em;
       text-transform:uppercase;color:#8a97a6;margin-bottom:8px}
  .subrow{display:flex;align-items:center;justify-content:space-between}
- .key{display:flex;align-items:center;gap:8px;font:500 11px/1 'IBM Plex Sans',sans-serif;
+ .key{display:flex;align-items:center;gap:8px;font:500 12.5px/1 'IBM Plex Sans',sans-serif;
       letter-spacing:.06em;text-transform:uppercase;color:#8a97a6;margin-bottom:8px}
  .ramp{width:132px;height:9px;border-radius:2px;
        background:linear-gradient(90deg,#9e2b1f,#eceff3 50%%,#1c7293)}
  .readout{flex:1}
  .stat{margin-bottom:16px}
- .stat-k{font-size:13px;color:#2a78d6;font-weight:500}
+ .stat-k{font-size:14.5px;color:#2a78d6;font-weight:500}
  .stat-v{font:600 40px/1.05 'IBM Plex Sans',sans-serif;letter-spacing:-.02em}
- .stat-n{font-size:12.5px;color:#8a97a6;margin-top:3px}
- .caption{height:40px;font-size:13px;line-height:1.45;color:#55657A;
+ .stat-n{font-size:14px;color:#8a97a6;margin-top:3px}
+ .caption{height:44px;font-size:15px;line-height:1.45;color:#55657A;
           margin-top:12px;padding-top:11px;border-top:1px solid #edf0f3}
 </style></head><body>
 <div class="panel">

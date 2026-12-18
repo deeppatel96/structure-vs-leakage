@@ -2,7 +2,7 @@
 
 Deep Patel · CS4762 Machine Learning for Functional Genomics
 
-**4 logical slides · 16 physical build slides · 455 spoken words (~3:02 at 150 wpm, ~2:51 at 160).** The budget is 1 + 2N minutes for N = 1 student, so 3:00.
+**4 logical slides · 17 physical build slides · 458 spoken words (~3:03 at 150 wpm, ~2:52 at 160).** The budget is 1 + 2N minutes for N = 1 student, so 3:00.
 
 Each physical slide adds one element and carries only its own line in the presenter notes, so what you read while recording is the words for what is on screen. Advance with the right arrow; every advance is a build, never a new topic.
 
@@ -10,23 +10,29 @@ This file is generated from the deck's own notes. Edit narration in `video/build
 
 ---
 
+## Cover — *Structure vs. leakage in variant effect prediction*
+
+Hi, I'm Deep Patel. How much of the reported accuracy in variant effect prediction survives a split that doesn't leak?
+
+[~9 s]
+
 ## Slide 1 of 4 — Most missense variants have never been measured
 
 ### Build 1/3 — *the uncertainty gap*
 
-Hi, I'm Deep Patel. Most missense variants have no interpretation — in BRCA1, eighty-nine percent sit in ClinVar as uncertain. Prediction is how that gap closes.
+Most missense variants have no interpretation — in BRCA1, eighty-nine percent sit in ClinVar as uncertain. Prediction is how that gap closes.
 
-[~13 s]
+[~10 s]
 
 ### Build 2/3 — *what DMS measures, and the data*
 
-Deep mutational scanning measures them directly — about nineteen substitutions at every residue. ProteinGym collects ninety-five: half a million variants, seventy-six proteins.
+Deep mutational scanning measures them directly — nineteen substitutions at every residue. ProteinGym collects ninety-five: half a million variants, seventy-six proteins.
 
 [~12 s]
 
 ### Build 3/3 — *what the assays measure*
 
-Mostly organismal fitness and enzyme activity. Ninety-five of two hundred seventeen survive my filters.
+Mostly organismal fitness and enzyme activity; ninety-five of two hundred seventeen pass my filters.
 
 [~7 s]
 
@@ -48,13 +54,13 @@ ProteinGym's fix is to split by position. Same-residue leakage goes to zero — 
 
 ### Build 3/4 — *Contiguous*
 
-Hold out a contiguous stretch and spatial leakage finally drops — sixty-one percent here, fifty-nine across all ninety-five assays.
+Hold out a contiguous stretch and spatial leakage finally drops — sixty-one percent here, fifty-nine across all ninety-five.
 
 [~8 s]
 
 ### Build 4/4 — *Whole protein*
 
-Hold out the whole protein and both go to zero. These numbers are one assay. A controlled test says what the leak is worth: same training-set size, same test variants, only the positions moved — sitting where the test variants sit is worth 0.184 Spearman, on ninety-four of ninety-five assays.
+Hold out the whole protein and both go to zero. These numbers are one assay. A controlled test says what the leak is worth: with the training data and the test set held fixed, sitting at the test positions is worth 0.184 Spearman — ninety-four of ninety-five assays.
 
 [~20 s. This is the strongest number in the talk]
 
@@ -80,7 +86,7 @@ Attention lets each residue weigh its contacts rather than average them. Every a
 
 ### Build 4/4 — *the ablation cut*
 
-Then I delete the edges and change nothing else — that gap is what structure is worth. Scoring after message passing, not through it, made this a hundred times cheaper to train than my per-variant prototype.
+Then I delete the edges and change nothing else — that gap is what structure is worth. Scoring after message passing, not through it, made this a hundred times cheaper than my per-variant prototype.
 
 [~12 s. Point at the red dashed line]
 
@@ -100,19 +106,19 @@ Close the same-position leak and the distribution shifts right: plus 0.022, winn
 
 ### Build 3/5 — *contiguous, and the leaderboard line*
 
-Contiguous, plus 0.026. Nothing about the structure changed — only the chance to ignore it. On ProteinGym's published numbers, plain one-hot drops from seventh of thirteen to last.
+Contiguous, plus 0.026. Nothing about the structure changed — only the chance to ignore it. On ProteinGym's published numbers, one-hot drops from seventh of thirteen to last.
 
 [~13 s. Slow down here]
 
 ### Build 4/5 — *across whole proteins*
 
-All of that was interpolation — positions held out of a protein the model knows. For transfer I hold out whole homology groups. Across ninety-five assays the graph is worth seven thousandths: nineteen thousandths less than it earns within an assay, paired on the same assays.
+All of that was interpolation — positions held out of a protein the model knows. For transfer I hold out whole homology groups. The graph is worth seven thousandths: paired on the same assays, nineteen thousandths less than within an assay.
 
 [~15 s]
 
 ### Build 5/5 — *why it shrinks is still open, and the close*
 
-Why it shrinks, I can't yet say — these ablations run on twelve assays, where every interval is too wide to decide. And all of it is single-seed: the shift is about twice the run-to-run noise. What survives is the measurement — the same network, worth less when the protein is new. Thank you.
+Why it shrinks, I can't say — these ablations run on twelve assays, where every interval is too wide to decide. And all of it is single-seed: the shift is about twice the run-to-run noise. What holds up is the measurement: the same network, worth less when the protein is new. Thank you.
 
 [~19 s]
 
@@ -121,7 +127,8 @@ Why it shrinks, I can't yet say — these ablations run on twelve assays, where 
 ## Delivery notes
 
 - **Introduce yourself in the first four words.** The handout asks for it
-  explicitly, and it is already the opening of build 1.
+  explicitly, and it is already the opening of the cover slide. Hold the cover
+  for the one sentence only -- it is the one slide with nothing to look at.
 - **Slide 2 is the argument.** Four clicks through the hold-out explorer, every
   one on a real assay. Don't rush builds 1 and 2 — the modulo step
   (same-residue leakage 0%, 8 Å leakage 100%) is the most important beat in the
@@ -164,6 +171,8 @@ leaderboards is 0.10 — fifty-four places of movement across thirteen methods."
 | explorer: 87 residues, 1,653 variants, 372 contacts | `derived/graphs/A0A247D711_LISMN.npz` + the CV-fold CSV |
 | one-assay leakage 100/100, 0/100, 0/61.1, 0/0 | recomputed by `scripts/14_explorer_shots.py` |
 | 95-assay leakage 99.8% / 0% / 100% / 59% | `derived/logs/A5_leakage_full.log` |
+| neighbour leakage 70% once backbone contacts go | `scripts/17_leakage_seqsep.py`, k = 4 |
+| same-position control +0.184, 94/95 assays | `scripts/18_sameposition_control.py` |
 | Δ +0.003 / +0.022 / +0.026, win rates, paired CIs | `derived/results/results_esm_{graph,noedge}_fullCV.json` |
 | one-hot 0.602 (7th of 13) → 0.019 | `derived/figures/leaderboard.csv`, `balanced_mean` |
 | LOGO at 95 assays +0.007, cluster CI [−0.002, +0.016] | `scripts/16_logo_power.py` over `results_esm_{graph,noedge}_full.json` |

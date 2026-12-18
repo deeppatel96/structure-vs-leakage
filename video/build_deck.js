@@ -171,6 +171,40 @@ function stat(slide, o) {
   });
 }
 
+/* ============================= 0 : the cover ============================ */
+
+/*
+ * Not numbered: the footer counts the four logical content slides, and a
+ * cover is not one of them. It exists so the talk opens on the title and
+ * the author, which the handout asks for, instead of straight into data.
+ */
+{
+  const s = pres.addSlide({ masterName: "PLAIN", sectionTitle: "Problem and data" });
+  s.addText("Structure vs. leakage in\nvariant effect prediction", {
+    x: 0.55, y: 2.12, w: 11.0, h: 1.60, fontSize: 40, bold: true, color: NAVY,
+    fontFace: THEME.headFontFace, isTextBox: true, margin: 0, valign: "middle",
+    lineSpacingMultiple: 1.06, objectName: "cover-title",
+  });
+  s.addShape(pres.ShapeType.rect, {
+    x: 0.58, y: 3.92, w: 1.65, h: 0.055, fill: { color: AMBER },
+    line: { color: AMBER }, objectName: "cover-rule",
+  });
+  s.addText("How much reported performance survives a split that does not leak?", {
+    x: 0.55, y: 4.18, w: 10.5, h: 0.36, fontSize: 16.5, color: INK,
+    isTextBox: true, margin: 0, valign: "middle", objectName: "cover-sub",
+  });
+  s.addText([
+    { text: "Deep Patel", options: { bold: true, color: NAVY } },
+    { text: "   ·   95 ProteinGym assays, 547,826 variants   ·   "
+            + "ESM-2 650M + GATv2 over AlphaFold contact graphs", options: {} },
+  ], {
+    x: 0.55, y: 4.86, w: 11.5, h: 0.32, fontSize: 12.5, color: MUTED,
+    isTextBox: true, margin: 0, valign: "middle", objectName: "cover-by",
+  });
+  s.addNotes("Hi, I'm Deep Patel. How much of the reported accuracy in variant "
+    + "effect prediction survives a split that doesn't leak?\n\n[~9 s]");
+}
+
 /* ======================= 1 : why this matters, and the data ============== */
 
 logical(1, "Problem and data",
@@ -190,7 +224,7 @@ logical(1, "Problem and data",
         margin: 0, valign: "top", lineSpacingMultiple: 1.15, objectName: "vus-cap",
       });
     },
-    notes: "Hi, I'm Deep Patel. Most missense variants have no interpretation — in BRCA1, eighty-nine percent sit in ClinVar as uncertain. Prediction is how that gap closes.\n\n[~13 s]",
+    notes: "Most missense variants have no interpretation — in BRCA1, eighty-nine percent sit in ClinVar as uncertain. Prediction is how that gap closes.\n\n[~10 s]",
   },
   {
     draw: (s) => {
@@ -205,29 +239,37 @@ logical(1, "Problem and data",
       stat(s, { name: "s2", x: 8.55, y: 3.92, w: 2.00, big: "547,826", small: "single variants" });
       stat(s, { name: "s3", x: 10.70, y: 3.92, w: 1.05, big: "76", small: "proteins" });
       stat(s, { name: "s4", x: 11.90, y: 3.92, w: 0.92, big: "65", small: "homology\ngroups" });
+      // The question, in the gap under the headline stat. Without it the
+      // talk never states what it is asking until slide 2's title.
+      s.addShape(pres.ShapeType.rect, {
+        x: 0.55, y: 3.96, w: 0.055, h: 0.86, fill: { color: TEAL },
+        line: { color: TEAL }, objectName: "q-rule",
+      });
+      s.addText("How much of reported accuracy is leakage —\nand does structure help once it is gone?", {
+        bold: true,
+        x: 0.82, y: 3.96, w: 5.6, h: 0.86, fontSize: 16, color: NAVY,
+        isTextBox: true, margin: 0, valign: "middle", lineSpacingMultiple: 1.18,
+        objectName: "question",
+      });
     },
-    notes: "Deep mutational scanning measures them directly — about nineteen substitutions at every residue. ProteinGym collects ninety-five: half a million variants, seventy-six proteins.\n\n[~12 s]",
+    notes: "Deep mutational scanning measures them directly — nineteen substitutions at every residue. ProteinGym collects ninety-five: half a million variants, seventy-six proteins.\n\n[~12 s]",
   },
   {
     draw: (s) => {
-      s.addText("WHAT THE ASSAYS MEASURE", {
-        x: 0.55, y: 4.92, w: 4.0, h: 0.24, fontSize: 9.5, bold: true, color: MUTED,
+      s.addText("WHAT THE 95 ASSAYS MEASURE", {
+        x: 0.55, y: 5.28, w: 5.0, h: 0.24, fontSize: 9.5, bold: true, color: MUTED,
         charSpacing: 1.2, isTextBox: true, margin: 0, objectName: "strip-head",
       });
-      s.addImage({ path: FIG + "/fig_slide_datastrip.png", x: 0.55, y: 5.22,
-                   w: 8.30, h: 0.83, objectName: "data-strip" });
-      s.addText("plus binding 7  ·  stability 1", {
-        x: 8.95, y: 5.46, w: 3.85, h: 0.3, fontSize: 11, color: MUTED,
-        valign: "middle", isTextBox: true, margin: 0, objectName: "data-strip-rest",
-      });
+      s.addImage({ path: FIG + "/fig_slide_datastrip.png", x: 0.55, y: 5.58,
+                   w: 12.27, h: 0.71, objectName: "data-strip" });
     },
-    notes: "Mostly organismal fitness and enzyme activity. Ninety-five of two hundred seventeen survive my filters.\n\n[~7 s]",
+    notes: "Mostly organismal fitness and enzyme activity; ninety-five of two hundred seventeen pass my filters.\n\n[~7 s]",
   },
 ]);
 
 /* ======================= 2 : how the benchmark is graded ================= */
 
-const EXP = { x: 1.83, y: 1.22, w: 9.67, h: 4.78 };   // PNGs are 1760 x 870
+const EXP = { x: 1.83, y: 1.20, w: 9.67, h: 4.83 };   // PNGs are 1760 x 879
 
 logical(2, "Problem and data",
   "Random splits grade a model on variants it has already seen", [
@@ -238,7 +280,7 @@ logical(2, "Problem and data",
     notes: "ProteinGym's fix is to split by position. Same-residue leakage goes to zero — but every held-out residue still has a trained-on neighbour within eight ångströms. For a model built on that neighbourhood, the leak is total.\n\n[~15 s]",
   },
   {
-    notes: "Hold out a contiguous stretch and spatial leakage finally drops — sixty-one percent here, fifty-nine across all ninety-five assays.\n\n[~8 s]",
+    notes: "Hold out a contiguous stretch and spatial leakage finally drops — sixty-one percent here, fifty-nine across all ninety-five.\n\n[~8 s]",
   },
   {
     draw: (s) => {
@@ -246,19 +288,19 @@ logical(2, "Problem and data",
         { text: "Across all 95 assays: ", options: { bold: true, color: NAVY } },
         { text: "same-residue leakage 99.8% under random, 0% once positions are split; 8 Å neighbour leakage 100% under modulo — 70% after deleting backbone contacts — and 59% under contiguous.", options: {} },
       ], {
-        x: 0.55, y: 6.30, w: 12.27, h: 0.28, fontSize: 10.5, color: MUTED,
+        x: 0.55, y: 6.34, w: 12.27, h: 0.28, fontSize: 10.5, color: MUTED,
         isTextBox: true, margin: 0, valign: "middle", objectName: "assay-means",
       });
-      contribution(s, "Controlled test, training-set size held fixed: sitting at the test positions is worth +0.184 Spearman, on 94 of 95 assays", 6.62);
+      contribution(s, "Controlled test, training-set size held fixed: sitting at the test positions is worth +0.184 Spearman, on 94 of 95 assays", 6.64);
     },
-    notes: "Hold out the whole protein and both go to zero. These numbers are one assay. A controlled test says what the leak is worth: same training-set size, same test variants, only the positions moved — sitting where the test variants sit is worth 0.184 Spearman, on ninety-four of ninety-five assays.\n\n[~20 s. This is the strongest number in the talk]",
+    notes: "Hold out the whole protein and both go to zero. These numbers are one assay. A controlled test says what the leak is worth: with the training data and the test set held fixed, sitting at the test positions is worth 0.184 Spearman — ninety-four of ninety-five assays.\n\n[~20 s. This is the strongest number in the talk]",
   },
 ], (s, k) => {
   const state = ["random", "modulo", "contiguous", "logo"][k];
   s.addImage({ path: FIG + "/fig_explorer_" + state + ".png", ...EXP,
                objectName: "explorer" });
   s.addText("one assay — A0A247D711_LISMN, 87 residues, 1,653 measured substitutions, 372 contacts at 8 Å", {
-    x: 1.83, y: 6.02, w: 9.67, h: 0.26, fontSize: 9.5, color: "8A97A6",
+    x: 1.83, y: 6.07, w: 9.67, h: 0.26, fontSize: 9.5, color: "8A97A6",
     isTextBox: true, margin: 0, valign: "middle", align: "center",
     objectName: "explorer-cap",
   });
@@ -347,7 +389,7 @@ logical(3, "Method", "The same network, with and without the contact graph", [
            objectName: "differs-list" });
       contribution(s, "the edges are the only difference between the two arms", 6.5);
     },
-    notes: "Then I delete the edges and change nothing else — that gap is what structure is worth. Scoring after message passing, not through it, made this a hundred times cheaper to train than my per-variant prototype.\n\n[~12 s. Point at the red dashed line]",
+    notes: "Then I delete the edges and change nothing else — that gap is what structure is worth. Scoring after message passing, not through it, made this a hundred times cheaper than my per-variant prototype.\n\n[~12 s. Point at the red dashed line]",
   },
 ]);
 
@@ -371,13 +413,13 @@ logical(4, "Results", "Structure’s value is a property of the split", [
     notes: "Close the same-position leak and the distribution shifts right: plus 0.022, winning on eighty-three percent of assays instead of sixty-two.\n\n[~9 s]",
   },
   {
-    notes: "Contiguous, plus 0.026. Nothing about the structure changed — only the chance to ignore it. On ProteinGym's published numbers, plain one-hot drops from seventh of thirteen to last.\n\n[~13 s. Slow down here]",
+    notes: "Contiguous, plus 0.026. Nothing about the structure changed — only the chance to ignore it. On ProteinGym's published numbers, one-hot drops from seventh of thirteen to last.\n\n[~13 s. Slow down here]",
   },
   {
-    notes: "All of that was interpolation — positions held out of a protein the model knows. For transfer I hold out whole homology groups. Across ninety-five assays the graph is worth seven thousandths: nineteen thousandths less than it earns within an assay, paired on the same assays.\n\n[~15 s]",
+    notes: "All of that was interpolation — positions held out of a protein the model knows. For transfer I hold out whole homology groups. The graph is worth seven thousandths: paired on the same assays, nineteen thousandths less than within an assay.\n\n[~15 s]",
   },
   {
-    notes: "Why it shrinks, I can't yet say — these ablations run on twelve assays, where every interval is too wide to decide. And all of it is single-seed: the shift is about twice the run-to-run noise. What survives is the measurement — the same network, worth less when the protein is new. Thank you.\n\n[~19 s]",
+    notes: "Why it shrinks, I can't say — these ablations run on twelve assays, where every interval is too wide to decide. And all of it is single-seed: the shift is about twice the run-to-run noise. What holds up is the measurement: the same network, worth less when the protein is new. Thank you.\n\n[~19 s]",
   },
 ], (s, k) => {
   // Both pills live here, not in a step: step drawings are cumulative, so a

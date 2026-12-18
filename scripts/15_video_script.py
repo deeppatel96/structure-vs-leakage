@@ -27,6 +27,10 @@ for n in names:
             paras.append(t)
     notes.append("\n\n".join(paras))
 
+# The cover is physical slide 1 and belongs to no logical slide; everything
+# after it is a build of one of the four.
+COVER = "Structure vs. leakage in variant effect prediction"
+
 SLIDES = [
     (1, "Most missense variants have never been measured", 3),
     (2, "Random splits grade a model on variants it has already seen", 4),
@@ -57,7 +61,9 @@ o.append("Each physical slide adds one element and carries only its own line in 
 o.append("This file is generated from the deck's own notes. Edit narration in "
          "`video/build_deck.js`, rebuild, then regenerate — don't edit here.\n")
 o.append("---\n")
-k = 0
+o.append("## Cover — *%s*\n" % COVER)
+o.append(notes[0] + "\n")
+k = 1
 for num, title, nsteps in SLIDES:
     o.append("## Slide %d of 4 — %s\n" % (num, title))
     for i in range(nsteps):
@@ -68,7 +74,8 @@ o.append("---\n")
 o.append("""## Delivery notes
 
 - **Introduce yourself in the first four words.** The handout asks for it
-  explicitly, and it is already the opening of build 1.
+  explicitly, and it is already the opening of the cover slide. Hold the cover
+  for the one sentence only -- it is the one slide with nothing to look at.
 - **Slide 2 is the argument.** Four clicks through the hold-out explorer, every
   one on a real assay. Don't rush builds 1 and 2 — the modulo step
   (same-residue leakage 0%, 8 Å leakage 100%) is the most important beat in the
@@ -111,6 +118,8 @@ leaderboards is 0.10 — fifty-four places of movement across thirteen methods."
 | explorer: 87 residues, 1,653 variants, 372 contacts | `derived/graphs/A0A247D711_LISMN.npz` + the CV-fold CSV |
 | one-assay leakage 100/100, 0/100, 0/61.1, 0/0 | recomputed by `scripts/14_explorer_shots.py` |
 | 95-assay leakage 99.8% / 0% / 100% / 59% | `derived/logs/A5_leakage_full.log` |
+| neighbour leakage 70% once backbone contacts go | `scripts/17_leakage_seqsep.py`, k = 4 |
+| same-position control +0.184, 94/95 assays | `scripts/18_sameposition_control.py` |
 | Δ +0.003 / +0.022 / +0.026, win rates, paired CIs | `derived/results/results_esm_{graph,noedge}_fullCV.json` |
 | one-hot 0.602 (7th of 13) → 0.019 | `derived/figures/leaderboard.csv`, `balanced_mean` |
 | LOGO at 95 assays +0.007, cluster CI [−0.002, +0.016] | `scripts/16_logo_power.py` over `results_esm_{graph,noedge}_full.json` |
