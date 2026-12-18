@@ -34,17 +34,20 @@ leakage. It does not.
 
     python3 scripts/16_logo_power.py          # run from the repo root
 """
+import csv
 import json
 import math
 import os
+import random
 import re
 import statistics as st
 import sys
 
-from scipy.stats import spearmanr, ttest_1samp, wilcoxon
+from scipy.stats import kruskal, spearmanr, ttest_1samp, wilcoxon
 
 RES = "derived/results"
 LEAK_LOG = "derived/logs/A5_leakage_full.log"
+GROUPS = "scripts/protein_groups_full.tsv"
 
 FULL_LOGO = ("results_esm_graph_full.json", "results_esm_noedge_full.json")
 FULL_CV = ("results_esm_graph_fullCV.json", "results_esm_noedge_fullCV.json")
@@ -76,6 +79,41 @@ def _per_assay(files, key="logo"):
     """Mean per-assay rho over the given seed files."""
     runs = [_load(f)[key]["per_assay"] for f in files]
     return {a: st.mean(r[a] for r in runs) for a in runs[0]}
+
+
+def _groups():
+    """DMS_id -> (protein_group, MSA_depth) for the 95 selected assays."""
+    out = {}
+    with open(GROUPS) as fh:
+        for row in csv.DictReader(fh, delimiter="\t"):
+            out[row["DMS_id"]] = (row["protein_group"], row["MSA_depth"])
+    return out
+
+
+def _cluster_ci(pairs, n_boot=20000, seed=0):
+    """95% CI for a mean, resampling whole homology groups with replacement.
+
+    Assays are not independent: 95 of them come from 76 proteins in 65
+    homology groups, and two assays on the same protein share its structure,
+    its ESM embedding and most of its measured positions. Treating them as 95
+    independent draws understates the uncertainty. This resamples the groups.
+
+    `pairs` is [(dms_id, value), ...].
+    """
+    by_group = {}
+    for dms_id, v in pairs:
+        by_group.setdefault(_groups()[dms_id][0], []).append(v)
+    keys = list(by_group)
+    rng = random.Random(seed)
+    means = []
+    for _ in range(n_boot):
+        drawn = [by_group[keys[rng.randrange(len(keys))]] for _ in keys]
+        flat = [v for grp in drawn for v in grp]
+        means.append(sum(flat) / len(flat))
+    means.sort()
+    lo = means[int(0.025 * n_boot)]
+    hi = means[int(0.975 * n_boot)]
+    return lo, hi, len(keys)
 
 
 def _ci(d, conf=0.95):
@@ -163,6 +201,156 @@ def leakage_vs_gain():
     print("\n   No relationship. The gain is not the leak flowing through the edges.")
 
 
+def seed_noise():
+    """How much of the within-assay effect could be one lucky training run?
+
+    Every 95-assay run is single-seed. A Wilcoxon over 95 assays answers "is
+    the graph ahead on more assays than chance IN THIS RUN", which is not the
+    same as "would a rerun show this again". The only seeded arms in the
+    project are the three LOGO seeds, so they give the one available estimate
+    of run-to-run spread.
+    """
+    g = [_load(f)["logo"]["mean"] for f in
+         ["results_gat_subset.json", "results_gat_subset_seed1.json",
+          "results_esm_graph_subset_seed2.json"]]
+    n = [_load(f)["logo"]["mean"] for f in
+         ["results_mlp_nostruct_subset.json",
+          "results_mlp_nostruct_subset_seed1.json",
+          "results_esm_noedge_subset_seed2.json"]]
+    sd_seed = math.sqrt(st.stdev(g) ** 2 + st.stdev(n) ** 2)
+    print("\n\n5. How much of the within-assay effect is one lucky seed?\n")
+    print("   seed s.d. of an arm's mean: graph %.4f, no edges %.4f"
+          % (st.stdev(g), st.stdev(n)))
+    print("   => s.d. of a SINGLE-SEED difference, training noise alone: %.4f"
+          % sd_seed)
+    print("\n   %-12s %9s %10s %12s %24s"
+          % ("split", "delta", "assay se", "with seed", "conservative 95% CI"))
+    gc, nc = _load(FULL_CV[0]), _load(FULL_CV[1])
+    for regime in ("fold_modulo_5", "fold_contiguous_5"):
+        ga, na = gc[regime]["per_assay"], nc[regime]["per_assay"]
+        ids = sorted(set(ga) & set(na))
+        d = [ga[a] - na[a] for a in ids]
+        m, sd, se, _, _, _ = _ci(d)
+        tot = math.sqrt(se ** 2 + sd_seed ** 2)
+        print("   %-12s %+9.4f %10.4f %12.4f   [%+.4f, %+.4f]"
+              % (regime.replace("fold_", "").replace("_5", ""), m, se, tot,
+                 m - 1.96 * tot, m + 1.96 * tot))
+    print("\n   The effect is about twice the run-to-run noise, not twelve")
+    print("   orders of magnitude of it. The p = 6e-13 from the per-assay")
+    print("   Wilcoxon is a statement about assays within one run and should")
+    print("   not be quoted as the strength of the finding.")
+    print("   This estimate is conservative: it comes from LOGO on 12 assays,")
+    print("   whereas the 95-assay runs average over more assays and 5 folds,")
+    print("   which should damp seed variance. The truth lies between the")
+    print("   assay-only and the seed-inclusive interval. Three seeds is also")
+    print("   a very noisy basis for a s.d.")
+
+
+def regime_agreement():
+    """If per-assay gains were stable, they would agree across regimes.
+
+    random / modulo / contiguous are SEPARATE trainings of both arms, so the
+    correlation between their per-assay gains is an independent-replication
+    check that costs nothing.
+    """
+    gc, nc = _load(FULL_CV[0]), _load(FULL_CV[1])
+    D = {}
+    for regime in ("fold_random_5", "fold_modulo_5", "fold_contiguous_5"):
+        ga, na = gc[regime]["per_assay"], nc[regime]["per_assay"]
+        D[regime] = {a: ga[a] - na[a] for a in sorted(set(ga) & set(na))}
+    print("\n\n6. Do per-assay gains agree across independently trained regimes?\n")
+    ks = list(D)
+    for i in range(len(ks)):
+        for j in range(i + 1, len(ks)):
+            ids = sorted(set(D[ks[i]]) & set(D[ks[j]]))
+            r = spearmanr([D[ks[i]][a] for a in ids], [D[ks[j]][a] for a in ids])
+            print("   %-12s vs %-12s  Spearman %+.3f  p = %.2g  (n = %d)"
+                  % (ks[i][5:-2], ks[j][5:-2], r.statistic, r.pvalue, len(ids)))
+    print("\n   Barely. Which assays the graph helps is largely not reproducible")
+    print("   between runs, so the per-assay scatter is mostly run-to-run")
+    print("   variation. The MEAN shift survives; the per-assay pattern does not,")
+    print("   and nothing should be claimed about which assays benefit.")
+
+
+def cluster_bootstrap():
+    """Every interval in the paper, re-done resampling homology groups.
+
+    Raised by the interim-report peer review (Xiang Fu): "since some assays
+    are from the same protein, I would resample entire homology groups to
+    create the bootstrap samples and estimate the standard error of the mean
+    change." He is right, and it applies to every per-assay interval here.
+    """
+    print("\n\n7. Intervals resampling homology groups, not assays\n")
+    gl, nl = _per_assay([FULL_LOGO[0]]), _per_assay([FULL_LOGO[1]])
+    gc, nc = _load(FULL_CV[0]), _load(FULL_CV[1])
+    known = _groups()
+
+    rows = []
+    for regime in ("fold_random_5", "fold_modulo_5", "fold_contiguous_5"):
+        ga, na = gc[regime]["per_assay"], nc[regime]["per_assay"]
+        ids = [a for a in sorted(set(ga) & set(na)) if a in known]
+        rows.append((regime.replace("fold_", "").replace("_5", ""),
+                     [(a, ga[a] - na[a]) for a in ids]))
+    ids = [a for a in sorted(set(gl) & set(nl)) if a in known]
+    rows.append(("LOGO (95 assays)", [(a, gl[a] - nl[a]) for a in ids]))
+    for regime in ("fold_modulo_5", "fold_contiguous_5"):
+        ga, na = gc[regime]["per_assay"], nc[regime]["per_assay"]
+        both = [a for a in sorted(set(ga) & set(na) & set(gl) & set(nl))
+                if a in known]
+        rows.append(("%s minus LOGO" % regime.replace("fold_", "").replace("_5", ""),
+                     [(a, (ga[a] - na[a]) - (gl[a] - nl[a])) for a in both]))
+
+    print("   %-22s %9s %22s %22s"
+          % ("quantity", "mean", "naive 95% CI (assays)", "cluster 95% CI"))
+    for label, pairs in rows:
+        vals = [v for _, v in pairs]
+        m, sd, se, lo, hi, _ = _ci(vals)
+        clo, chi, k = _cluster_ci(pairs)
+        flag = "" if (chi - clo) >= (hi - lo) else "   (narrower)"
+        print("   %-22s %+9.4f   [%+.4f, %+.4f]   [%+.4f, %+.4f]%s"
+              % (label, m, lo, hi, clo, chi, flag))
+    print("\n   %d assays fall in %d homology groups. Quote the cluster"
+          % (len(rows[0][1]), _cluster_ci(rows[0][1])[2]))
+    print("   intervals; the naive ones assume 95 independent draws.")
+    print("\n   They barely differ, and that is itself the finding: 46 of the 65")
+    print("   groups hold a single assay, so only 49 assays share a group with")
+    print("   anything (11 pairs, 7 triples, one group of 6). Clustering can")
+    print("   only widen an interval through within-group correlation, and")
+    print("   there is little of it to exploit. An interval may even come out")
+    print("   slightly narrower, which is Monte Carlo noise, not an error.")
+    print("   So the dependence the review flagged is real but small here, and")
+    print("   it is NOT the reason the headline is fragile -- single-seed")
+    print("   training (section 5) is.")
+
+
+def msa_depth():
+    """Does the graph help most where there are fewest homologues?
+
+    The reviewer's suggestion (iv): "perhaps graphs are most useful for
+    proteins with very few known homologs."
+    """
+    known = _groups()
+    gc, nc = _load(FULL_CV[0]), _load(FULL_CV[1])
+    print("\n\n8. Graph benefit by MSA depth (reviewer's suggestion iv)\n")
+    print("   %-12s %26s %28s" % ("", "mean delta by depth", ""))
+    print("   %-12s %8s %8s %8s %10s" % ("split", "low", "medium", "high",
+                                         "Kruskal p"))
+    for regime in ("fold_modulo_5", "fold_contiguous_5", "fold_random_5"):
+        ga, na = gc[regime]["per_assay"], nc[regime]["per_assay"]
+        buckets = {"low": [], "medium": [], "high": []}
+        for a in sorted(set(ga) & set(na)):
+            if a in known:
+                buckets[known[a][1]].append(ga[a] - na[a])
+        p = kruskal(*buckets.values()).pvalue
+        print("   %-12s %8.4f %8.4f %8.4f %10.3f"
+              % (regime.replace("fold_", "").replace("_5", ""),
+                 st.mean(buckets["low"]), st.mean(buckets["medium"]),
+                 st.mean(buckets["high"]), p))
+    print("\n   n = %s assays at low/medium/high depth."
+          % "/".join(str(sum(1 for a in known.values() if a[1] == d))
+                     for d in ("low", "medium", "high")))
+
+
 if __name__ == "__main__":
     if not os.path.isdir(RES):
         sys.exit("run this from the repo root (no %s here)" % RES)
@@ -170,3 +358,7 @@ if __name__ == "__main__":
     split_vs_transfer()
     subset_ablations()
     leakage_vs_gain()
+    seed_noise()
+    regime_agreement()
+    cluster_bootstrap()
+    msa_depth()
