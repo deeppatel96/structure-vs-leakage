@@ -77,8 +77,9 @@ function contribution(slide, text, y) {
     objectName: "new-pill-text",
   });
   slide.addText(text, {
-    x: 1.38, y: y, w: 8.6, h: 0.26, fontSize: 11.5, color: INK,
-    valign: "middle", isTextBox: true, margin: 0, objectName: "new-pill-label",
+    x: 1.38, y: y, w: 10.2, h: 0.26, fontSize: 11.5, color: INK,
+    valign: "middle", isTextBox: true, margin: 0, fit: "shrink",
+    objectName: "new-pill-label",
   });
 }
 
@@ -286,10 +287,11 @@ logical(2, "Problem and data",
     draw: (s) => {
       s.addText([
         { text: "Across all 95 assays: ", options: { bold: true, color: NAVY } },
-        { text: "same-residue leakage 99.8% under random, 0% once positions are split; 8 Å neighbour leakage 100% under modulo — 70% after deleting backbone contacts — and 59% under contiguous.", options: {} },
+        { text: "same-residue leakage 99.8% under random, 0% once positions are split; 8 Å neighbour leakage 100% under modulo, 70% without backbone contacts, 59% under contiguous.", options: {} },
       ], {
-        x: 0.55, y: 6.34, w: 12.27, h: 0.28, fontSize: 10.5, color: MUTED,
-        isTextBox: true, margin: 0, valign: "middle", objectName: "assay-means",
+        x: 0.55, y: 6.30, w: 12.27, h: 0.34, fontSize: 10, color: MUTED,
+        isTextBox: true, margin: 0, valign: "middle", fit: "shrink",
+        objectName: "assay-means",
       });
       contribution(s, "Controlled test, training-set size held fixed: sitting at the test positions is worth +0.184 Spearman, on 94 of 95 assays", 6.64);
     },
@@ -440,9 +442,9 @@ logical(4, "Results", "Structure’s value is a property of the split", [
       { text: "  (95% CI −0.002 to +0.016).  Single-seed: the within-assay "
               + "shift is about twice the run-to-run training noise.", options: {} },
     ], {
-      x: 1.00, y: 6.12, w: 11.33, h: 0.26, fontSize: 10.5, color: INK,
+      x: 1.00, y: 6.12, w: 11.33, h: 0.30, fontSize: 10.5, color: INK,
       align: "center", valign: "middle", isTextBox: true, margin: 0,
-      objectName: "logo-95",
+      fit: "shrink", objectName: "logo-95",
     });
     if (k === 4) {
       contribution(s, "Paired on the same assays: 0.019 less across proteins than within one", 6.52);
