@@ -78,7 +78,7 @@ on, and helps markedly less when the protein is new.
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.44\textwidth]{../derived/figures_full/fig_overview.pdf}
+\includegraphics[width=\textwidth]{../derived/figures_full/fig_overview.pdf}
 \caption{Project overview. \textbf{(A)} Each DMS assay is paired with one
 wild-type sequence, embedded once with ESM-2, and one AlphaFold structure,
 converted to an 8\,\AA{} C$\alpha$ contact graph. The GAT consumes both; the
@@ -295,14 +295,14 @@ contiguous, against 59 of 95 under random, barely better than a coin.
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.66\textwidth]{../derived/figures/fig_delta_by_assay.pdf}
+\includegraphics[width=0.74\textwidth]{../derived/figures/fig_delta_by_assay.pdf}
 \caption{Per-assay effect of the contact graph at four levels of leakage, all
 95 assays. One dot is one assay, shaded by ProteinGym MSA-depth category; the
 vertical rule is the mean and the bar beneath it a 95\% CI bootstrapped over
-the 65 homology groups rather than the 95 assays. The count at the right is
-the number of assays on which the graph is ahead. Means here are plain
-per-assay, not type-balanced as in Table~\ref{tab:baseline}. The shift grows
-as position leakage is removed (rows 1--3, \S\ref{sec:withinassay}) and then shrinks again
+the 65 homology groups rather than the 95 assays; the count at the right is
+how many assays the graph is ahead on. Means are plain per-assay, not
+type-balanced as in Table~\ref{tab:baseline}. The shift grows as position
+leakage is removed (rows 1--3, \S\ref{sec:withinassay}) and shrinks again
 when the test protein is unseen (row 4, \S\ref{sec:structure}).}
 \label{fig:delta}
 \end{figure}

@@ -38,7 +38,12 @@ SURFACE = "#fcfcfb"
 HOLDOUT = "#c9c8c4"
 
 
-def box(ax, x, y, w, h, label, sub=None, edge=INK_SOFT, face="white", fs=8.0):
+# inches of panel-A height per data unit, for the canvas set in main()
+UNIT_IN = 0.427
+
+
+def box(ax, x, y, w, h, label, sub=None, edge=INK_SOFT, face="white", fs=6.2,
+        sub_fs=5.0):
     """A labelled box. Title and subtitle are stacked from the box centre,
     with the gap scaled by how many lines each one has, so a two-line title
     never lands on top of its subtitle."""
@@ -50,15 +55,16 @@ def box(ax, x, y, w, h, label, sub=None, edge=INK_SOFT, face="white", fs=8.0):
         ax.text(cx, cy, label, ha="center", va="center",
                 fontsize=fs, color=INK, zorder=4)
         return
-    # Line heights in data units for panel A's scale (ylim 2.35 over ~2.1in),
-    # where 8pt of text is roughly 0.17 units tall.
+    # One line of fs-point text is fs/72 inches tall; UNIT_IN turns that into
+    # data units, so the stacking follows the font rather than a fixed canvas.
     n_lab, n_sub = label.count("\n") + 1, sub.count("\n") + 1
-    lab_h, sub_h = 0.175 * n_lab, 0.135 * n_sub
+    lab_h = (fs * 1.25 / 72.0 / UNIT_IN) * n_lab
+    sub_h = (sub_fs * 1.30 / 72.0 / UNIT_IN) * n_sub
     top = cy + (lab_h + sub_h) / 2
     ax.text(cx, top - lab_h / 2, label, ha="center", va="center",
             fontsize=fs, color=INK, zorder=4, linespacing=1.25)
     ax.text(cx, top - lab_h - sub_h / 2, sub, ha="center", va="center",
-            fontsize=6.4, color=INK_SOFT, zorder=4, linespacing=1.3)
+            fontsize=sub_fs, color=INK_SOFT, zorder=4, linespacing=1.3)
 
 
 def arrow(ax, x0, y0, x1, y1, color=INK_SOFT, rad=0.0):
@@ -78,9 +84,9 @@ def panel_a(ax):
         (0.08, 0.72), 1.62, 1.18, boxstyle="round,pad=0.012,rounding_size=0.02",
         linewidth=1.0, edgecolor=DEEP, facecolor="white", zorder=3))
     ax.text(0.89, 1.79, "DMS assay", ha="center", va="center",
-            fontsize=8.0, color=INK, zorder=4)
+            fontsize=6.2, color=INK, zorder=4)
     ax.text(0.89, 1.645, "95 assays, 548k variants", ha="center", va="center",
-            fontsize=6.4, color=INK_SOFT, zorder=4)
+            fontsize=5.0, color=INK_SOFT, zorder=4)
     for i in range(9):
         for j in range(4):
             ax.add_patch(plt.Rectangle(
@@ -88,7 +94,7 @@ def panel_a(ax):
                 facecolor=[PALE, BLUE, DEEP, PALE, BLUE][(i * 3 + j) % 5],
                 edgecolor="none", zorder=4))
     ax.text(0.89, 0.875, "positions $\\times$ substitutions", ha="center",
-            va="center", fontsize=5.8, color=INK_SOFT, zorder=4)
+            va="center", fontsize=4.5, color=INK_SOFT, zorder=4)
 
     # --- two representation paths ---
     box(ax, 2.05, 1.72, 1.72, 0.58, "Wild-type sequence",
@@ -103,11 +109,11 @@ def panel_a(ax):
     ax.add_patch(FancyBboxPatch(
         (4.15, 0.18), 1.62, 0.84, boxstyle="round,pad=0.012,rounding_size=0.02",
         linewidth=1.0, edgecolor=GREEN, facecolor="white", zorder=3))
-    ax.text(4.96, 0.90, "8 Å contact graph", ha="center", va="center",
-            fontsize=8.0, color=INK, zorder=4)
-    ax.text(4.96, 0.765, "mean degree 9.0", ha="center", va="center",
-            fontsize=6.4, color=INK_SOFT, zorder=4)
-    pts = [(4.72, 0.42), (4.96, 0.62), (5.20, 0.40), (5.09, 0.24), (4.83, 0.25)]
+    ax.text(4.96, 0.895, "8 Å contact graph", ha="center", va="center",
+            fontsize=6.2, color=INK, zorder=4)
+    ax.text(4.96, 0.735, "mean degree 9.0", ha="center", va="center",
+            fontsize=5.0, color=INK_SOFT, zorder=4)
+    pts = [(4.72, 0.40), (4.96, 0.57), (5.20, 0.38), (5.09, 0.22), (4.83, 0.23)]
     for a in range(len(pts)):
         for b in range(a + 1, len(pts)):
             if abs(a - b) in (1, 2) or (a, b) == (0, 4):
@@ -136,7 +142,7 @@ def panel_a(ax):
     # the ablation, as an annotation on the model rather than a second box
     ax.annotate("ablation: drop every edge\n(same parameters, no 3D context)",
                 xy=(7.33, 0.78), xytext=(7.33, 0.22),
-                ha="center", va="center", fontsize=6.2, color=ORANGE,
+                ha="center", va="center", fontsize=4.9, color=ORANGE,
                 arrowprops=dict(arrowstyle="-|>", color=ORANGE,
                                 linewidth=0.9, mutation_scale=8))
 
@@ -147,8 +153,8 @@ def panel_b(ax):
     ax.axis("off")
 
     n = 20
-    w, gap = 0.30, 0.045
-    x0 = 1.95
+    w, gap = 0.315, 0.048
+    x0 = 1.52
 
     regimes = [
         ("Random", [2, 0, 3, 1, 4, 1, 0, 3, 2, 4, 3, 1, 4, 0, 2, 4, 1, 2, 0, 3],
@@ -161,8 +167,8 @@ def panel_b(ax):
 
     for r, (name, assign, note) in enumerate(regimes):
         y = 1.60 - r * 0.46
-        ax.text(1.83, y + 0.105, name, ha="right", va="center",
-                fontsize=7.6, color=INK)
+        ax.text(1.42, y + 0.105, name, ha="right", va="center",
+                fontsize=5.4, color=INK)
         for i, f in enumerate(assign):
             held = (f == 0)
             ax.add_patch(plt.Rectangle(
@@ -170,10 +176,10 @@ def panel_b(ax):
                 facecolor=(ORANGE if held else PALE),
                 edgecolor="white", linewidth=0.6, zorder=3))
         ax.text(x0 + n * (w + gap) + 0.12, y + 0.105, note,
-                ha="left", va="center", fontsize=6.0, color=INK_SOFT)
+                ha="left", va="center", fontsize=4.7, color=INK_SOFT)
 
-    ax.text(1.83, 0.33, "Leave-one-\ngroup-out", ha="right", va="center",
-            fontsize=7.6, color=INK)
+    ax.text(1.42, 0.33, "Leave-one-\ngroup-out", ha="right", va="center",
+            fontsize=5.4, color=INK)
     groups = [(0, 4), (4, 7), (7, 12), (12, 16), (16, 20)]
     for gi, (a, b) in enumerate(groups):
         held = (gi == 1)
@@ -186,30 +192,30 @@ def panel_b(ax):
                 [0.165, 0.165], color=GRID, linewidth=1.4, zorder=2)
     ax.text(x0 + n * (w + gap) + 0.12, 0.33,
             "whole homology groups held out\n(65 groups over 76 proteins)",
-            ha="left", va="center", fontsize=6.0, color=INK_SOFT)
+            ha="left", va="center", fontsize=4.7, color=INK_SOFT)
 
     ax.text(x0, 1.92, "one toy 20-residue protein; "
             "orange = held out, blue = trained on",
-            ha="left", va="center", fontsize=6.0, color=INK_SOFT)
+            ha="left", va="center", fontsize=4.7, color=INK_SOFT)
 
 
 def main(out_dir):
     os.makedirs(out_dir, exist_ok=True)
-    fig = plt.figure(figsize=(9.2, 4.3), facecolor=SURFACE)
-    gs = fig.add_gridspec(2, 1, height_ratios=[2.35, 2.05], hspace=0.14,
-                          left=0.012, right=0.988, top=0.935, bottom=0.015)
+    fig = plt.figure(figsize=(7.2, 2.20), facecolor=SURFACE)
+    gs = fig.add_gridspec(2, 1, height_ratios=[2.35, 2.05], hspace=0.10,
+                          left=0.010, right=0.992, top=0.925, bottom=0.015)
 
     ax_a = fig.add_subplot(gs[0]); ax_a.set_facecolor(SURFACE)
     ax_b = fig.add_subplot(gs[1]); ax_b.set_facecolor(SURFACE)
     panel_a(ax_a)
     panel_b(ax_b)
 
-    fig.text(0.012, 0.975, "A", fontsize=10, color=INK, fontweight="bold")
-    fig.text(0.058, 0.975, "Pipeline: one DMS assay, two representations, "
-             "one score", fontsize=8.2, color=INK_SOFT)
-    fig.text(0.012, 0.497, "B", fontsize=10, color=INK, fontweight="bold")
-    fig.text(0.058, 0.497, "Evaluation regimes, and what each one leaks",
-             fontsize=8.2, color=INK_SOFT)
+    fig.text(0.010, 0.962, "A", fontsize=7.2, color=INK, fontweight="bold")
+    fig.text(0.042, 0.962, "Pipeline: one DMS assay, two representations, "
+             "one score", fontsize=6.0, color=INK_SOFT)
+    fig.text(0.010, 0.487, "B", fontsize=7.2, color=INK, fontweight="bold")
+    fig.text(0.042, 0.487, "Evaluation regimes, and what each one leaks",
+             fontsize=6.0, color=INK_SOFT)
 
     for ext in ("pdf", "png"):
         fig.savefig(os.path.join(out_dir, f"fig_overview.{ext}"), dpi=200,

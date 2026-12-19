@@ -97,7 +97,7 @@ def main(out_dir="derived/figures"):
     alld = np.concatenate([s[2] for s in series])
     pad = 0.06 * (alld.max() - alld.min())
 
-    fig, axes = plt.subplots(len(series), 1, figsize=(6.6, 4.3), dpi=200,
+    fig, axes = plt.subplots(len(series), 1, figsize=(7.4, 3.00), dpi=200,
                              sharex=True)
     axes[0].set_xlim(alld.min() - pad, alld.max() + pad)
 
@@ -143,8 +143,8 @@ def main(out_dir="derived/figures"):
                    ncol=3, frameon=False, fontsize=7.4, handletextpad=0.3,
                    columnspacing=1.1, labelcolor=MUTED)
 
-    fig.subplots_adjust(left=0.30, right=0.93, top=0.90, bottom=0.21,
-                        hspace=0.22)
+    fig.subplots_adjust(left=0.235, right=0.945, top=0.905, bottom=0.185,
+                        hspace=0.20)
     for ext in ("pdf", "png"):
         fig.savefig(os.path.join(out_dir, f"fig_delta_by_assay.{ext}"),
                     dpi=200, facecolor="white")
