@@ -203,8 +203,9 @@ function stat(slide, o) {
     x: 0.55, y: 4.86, w: 11.5, h: 0.32, fontSize: 12.5, color: MUTED,
     isTextBox: true, margin: 0, valign: "middle", objectName: "cover-by",
   });
-  s.addNotes("Hi, I'm Deep Patel. How much reported accuracy in variant "
-    + "effect prediction survives a split that doesn't leak?\n\n[~8 s]");
+  s.addNotes("Hi, I'm Deep Patel. My question is a simple one: how much of "
+    + "the accuracy we report in variant effect prediction survives a "
+    + "split that doesn't leak?\n\n[~9 s]");
 }
 
 /* ======================= 1 : why this matters, and the data ============== */
@@ -226,7 +227,7 @@ logical(1, "Problem and data",
         margin: 0, valign: "top", lineSpacingMultiple: 1.15, objectName: "vus-cap",
       });
     },
-    notes: "Most missense variants have no interpretation — in BRCA1, eighty-nine percent sit in ClinVar as uncertain. Prediction is how that gap closes.\n\n[~10 s]",
+    notes: "Here is why we care. Most missense variants have no interpretation — in BRCA1, eighty-nine percent just sit in ClinVar marked uncertain. Prediction is how that gap closes.\n\n[~10 s]",
   },
   {
     draw: (s) => {
@@ -254,7 +255,7 @@ logical(1, "Problem and data",
         objectName: "question",
       });
     },
-    notes: "Deep mutational scanning measures them directly — nineteen substitutions at every residue. ProteinGym collects ninety-five: half a million variants, seventy-six proteins.\n\n[~12 s]",
+    notes: "Deep mutational scanning measures them directly, about nineteen substitutions at every residue. What you see here is ProteinGym's ninety-five: half a million variants, seventy-six proteins.\n\n[~9 s]",
   },
   {
     draw: (s) => {
@@ -265,7 +266,7 @@ logical(1, "Problem and data",
       s.addImage({ path: FIG + "/fig_slide_datastrip.png", x: 0.55, y: 5.58,
                    w: 12.27, h: 0.71, objectName: "data-strip" });
     },
-    notes: "Mostly organismal fitness and enzyme activity; ninety-five of two hundred seventeen pass my filters.\n\n[~7 s]",
+    notes: "Mostly organismal fitness and enzyme activity.\n\n[~3 s]",
   },
 ]);
 
@@ -276,13 +277,13 @@ const EXP = { x: 0.61, y: 1.06, w: 12.12, h: 5.04 };  // PNGs are 2382 x 991
 logical(2, "Problem and data",
   "Random splits grade on variants already seen", [
   {
-    notes: "One real assay: columns are residues, rows substitutions, outlined cells the test set.\n\nUnder ProteinGym's own random fold — the split PreMode uses within a gene — every test variant has a sibling at the same residue in training.\n\n[~13 s]",
+    notes: "Now the problem. Here you can see one real assay — the outlined cells are the test set. Under ProteinGym's random fold, which PreMode also uses within a gene, every test variant has a sibling at the same residue in training.\n\n[~16 s]",
   },
   {
-    notes: "ProteinGym's fix is to split by position. Same-residue leakage goes to zero — but every held-out residue still has a trained-on neighbour within eight ångströms. For a model built on that neighbourhood, the leak is total.\n\n[~15 s]",
+    notes: "ProteinGym's fix is to split by position, and you can see same-residue leakage drop to zero. But underneath, every held-out residue still has a trained-on neighbour within eight ångströms. For a model built on neighbourhoods, that leak is total.\n\n[~15 s]",
   },
   {
-    notes: "Hold out a contiguous stretch and spatial leakage finally drops — sixty-one percent here, fifty-nine across all ninety-five.\n\n[~8 s]",
+    notes: "Hold out one contiguous stretch instead, and spatial leakage finally comes down — sixty-one percent here, fifty-nine across all ninety-five.\n\n[~8 s]",
   },
   {
     draw: (s) => {
@@ -312,7 +313,7 @@ logical(2, "Problem and data",
         fit: "shrink", objectName: "assay-means",
       });
     },
-    notes: "Hold out the whole protein and both go to zero. These numbers are one assay. A controlled test says what the leak is worth: with the training data and the test set held fixed, sitting at the test positions is worth 0.184 Spearman — ninety-four of ninety-five assays.\n\n[~20 s. This is the strongest number in the talk]",
+    notes: "Hold out the whole protein and both go to zero. But these are one assay, so I ran a controlled version — training and test sets fixed, the model just sitting at the test positions. Worth 0.184 Spearman, on ninety-four of ninety-five.\n\n[~17 s. The strongest number in the talk]",
   },
 ], (s, k) => {
   const state = ["random", "modulo", "contiguous", "logo"][k];
@@ -342,7 +343,7 @@ logical(3, "Method", "The same network, with and without the contact graph", [
       });
       arrow(s, 2.5, 2.27, 2.95, 2.27, "a-seq-esm");
     },
-    notes: "The design is deliberately minimal — I'm testing the evaluation, not the architecture. ESM-2 encodes what evolution tolerates at each position.\n\n[~9 s]",
+    notes: "So, the model — deliberately minimal, because I am testing the evaluation, not the architecture. ESM-2 encodes what evolution tolerates at each position.\n\n[~9 s]",
   },
   {
     draw: (s) => {
@@ -357,7 +358,7 @@ logical(3, "Method", "The same network, with and without the contact graph", [
       });
       arrow(s, 2.5, 4.69, 3.17, 4.62, "a-str-graph");
     },
-    notes: "Structure enters here: nodes are residues, edges join alpha carbons within eight ångströms.\n\n[~6 s]",
+    notes: "Structure comes in here: one node per residue, an edge wherever two alpha carbons sit within eight ångströms.\n\n[~7 s]",
   },
   {
     draw: (s) => {
@@ -380,7 +381,7 @@ logical(3, "Method", "The same network, with and without the contact graph", [
       arrow(s, 8.55, 3.59, 9.1, 3.59, "a-gat-head");
       arrow(s, 10.95, 3.59, 11.5, 3.59, "a-head-out");
     },
-    notes: "Attention lets each residue weigh its contacts rather than average them. Every assay is graded by Spearman correlation.\n\n[~9 s]",
+    notes: "Attention lets each residue weigh its own contacts rather than average them.\n\n[~5 s]",
   },
   {
     draw: (s) => {
@@ -410,7 +411,7 @@ logical(3, "Method", "The same network, with and without the contact graph", [
            objectName: "differs-list" });
       contribution(s, "the edges are the only difference between the two arms", 6.5);
     },
-    notes: "Then I delete the edges and change nothing else — that gap is what structure is worth. Scoring after message passing, not through it, made this a hundred times cheaper than my per-variant prototype.\n\n[~12 s. Point at the red dashed line]",
+    notes: "Then I delete the edges and change nothing else, so whatever gap opens up is what structure is worth. Scoring after message passing, not through it, also made this a hundred times cheaper.\n\n[~12 s. Point at the red slash]",
   },
 ]);
 
@@ -428,13 +429,13 @@ const LOGOF  = { x: 1.85, y: 1.34, w: 9.60, h: 4.40 };   // 8.36 x 3.83, enlarge
 
 logical(4, "Results", "Structure’s value depends on the split", [
   {
-    notes: "Graph against no edges, one dot per assay. Under a random split the graph is worth three thousandths — the dots straddle zero.\n\n[~10 s]",
+    notes: "So here is the answer: graph against no edges, one dot per assay. Under a random split the graph is worth three thousandths — the dots straddle zero. Structure looks useless.\n\n[~11 s]",
   },
   {
-    notes: "Close the same-position leak and the distribution shifts right: plus 0.022, winning on eighty-three percent of assays instead of sixty-two.\n\n[~9 s]",
+    notes: "But close the same-position leak and the distribution shifts right — plus 0.022, winning on eighty-three percent of assays instead of sixty-two.\n\n[~8 s]",
   },
   {
-    notes: "Contiguous, plus 0.026. Nothing about the structure changed — only the chance to ignore it. On ProteinGym's published numbers, one-hot drops from seventh of thirteen to last.\n\n[~13 s. Slow down here]",
+    notes: "And contiguous, plus 0.026. Nothing about the protein changed — only the model's chance to ignore it. Re-scoring ProteinGym's published numbers, one-hot falls from seventh of thirteen to last.\n\n[~11 s. Slow down here]",
   },
 ], (s, k) => {
   // The pill lives here, not in a step: step drawings are cumulative, so a
@@ -451,10 +452,10 @@ logical(4, "Results", "Structure’s value depends on the split", [
 
 logical(5, "Results", "Across proteins, that value nearly vanishes", [
   {
-    notes: "All of that was interpolation — positions held out of a protein the model knows. For transfer I hold out whole homology groups. The graph is worth seven thousandths: paired on the same assays, nineteen thousandths less than within an assay.\n\n[~15 s]",
+    notes: "All of that was interpolation — positions held out of a protein the model already knows. For real transfer I hold out whole homology groups, and there the graph is worth seven thousandths, nineteen less than within a protein.\n\n[~14 s]",
   },
   {
-    notes: "Why it shrinks, I can't say — these ablations run on twelve assays, where every interval is too wide to decide. And all of it is single-seed: the shift is about twice the run-to-run noise. What holds up is the measurement: the same network, worth less when the protein is new. Thank you.\n\n[~19 s]",
+    notes: "Why it shrinks I honestly cannot tell you — twelve assays, every interval too wide to decide. It is also single-seed: the shift is about twice the run-to-run noise. What does hold up is the measurement — the same network, worth less the moment the protein is new. Thank you.\n\n[~18 s]",
   },
 ], (s, k) => {
   s.addImage({ path: FIG + "/fig_slide_logo_" + (k + 1) + ".png", ...LOGOF,
