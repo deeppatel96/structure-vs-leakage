@@ -2,7 +2,7 @@
 
 Deep Patel · CS4762 Machine Learning for Functional Genomics
 
-**5 logical slides · 17 physical build slides · 458 spoken words (~3:03 at 150 wpm, ~2:52 at 160).** The budget is 1 + 2N minutes for N = 1 student, so 3:00.
+**5 logical slides · 17 physical build slides · 466 spoken words (~3:06 at 150 wpm, ~2:55 at 160).** The budget is 1 + 2N minutes for N = 1 student, so 3:00.
 
 Each physical slide adds one element and carries only its own line in the presenter notes, so what you read while recording is the words for what is on screen. Advance with the right arrow; every advance is a build, never a new topic.
 
@@ -12,9 +12,9 @@ This file is generated from the deck's own notes. Edit narration in `video/build
 
 ## Cover — *Structure vs. leakage in variant effect prediction*
 
-Hi, I'm Deep Patel. How much of the reported accuracy in variant effect prediction survives a split that doesn't leak?
+Hi, I'm Deep Patel. How much reported accuracy in variant effect prediction survives a split that doesn't leak?
 
-[~9 s]
+[~8 s]
 
 ## Slide 1 of 5 — Most missense variants have never been measured
 
@@ -42,9 +42,9 @@ Mostly organismal fitness and enzyme activity; ninety-five of two hundred sevent
 
 One real assay: columns are residues, rows substitutions, outlined cells the test set.
 
-Under a random split every test variant has a sibling at the same residue in training.
+Under ProteinGym's own random fold — the split PreMode uses within a gene — every test variant has a sibling at the same residue in training.
 
-[~11 s]
+[~13 s]
 
 ### Build 2/4 — *Modulo*
 

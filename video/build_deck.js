@@ -67,7 +67,7 @@ pres.defineSlideMaster({
 /* ---------------------------------------------------------------- helpers */
 
 /* a small amber pill marking what is new in this project */
-function contribution(slide, text, y) {
+function contribution(slide, text, y, w) {
   slide.addShape(pres.ShapeType.roundRect, {
     x: 0.55, y: y, w: 0.72, h: 0.26, fill: { color: AMBER }, line: { color: AMBER },
     rectRadius: 0.13, objectName: "new-pill",
@@ -78,7 +78,7 @@ function contribution(slide, text, y) {
     objectName: "new-pill-text",
   });
   slide.addText(text, {
-    x: 1.38, y: y, w: 10.2, h: 0.26, fontSize: 11.5, color: INK,
+    x: 1.38, y: y, w: w || 10.2, h: 0.26, fontSize: 11.5, color: INK,
     valign: "middle", isTextBox: true, margin: 0, fit: "shrink",
     objectName: "new-pill-label",
   });
@@ -203,8 +203,8 @@ function stat(slide, o) {
     x: 0.55, y: 4.86, w: 11.5, h: 0.32, fontSize: 12.5, color: MUTED,
     isTextBox: true, margin: 0, valign: "middle", objectName: "cover-by",
   });
-  s.addNotes("Hi, I'm Deep Patel. How much of the reported accuracy in variant "
-    + "effect prediction survives a split that doesn't leak?\n\n[~9 s]");
+  s.addNotes("Hi, I'm Deep Patel. How much reported accuracy in variant "
+    + "effect prediction survives a split that doesn't leak?\n\n[~8 s]");
 }
 
 /* ======================= 1 : why this matters, and the data ============== */
@@ -271,12 +271,12 @@ logical(1, "Problem and data",
 
 /* ======================= 2 : how the benchmark is graded ================= */
 
-const EXP = { x: 1.83, y: 1.20, w: 9.67, h: 4.83 };   // PNGs are 1760 x 879
+const EXP = { x: 0.61, y: 1.06, w: 12.12, h: 5.04 };  // PNGs are 2382 x 991
 
 logical(2, "Problem and data",
   "Random splits grade on variants already seen", [
   {
-    notes: "One real assay: columns are residues, rows substitutions, outlined cells the test set.\n\nUnder a random split every test variant has a sibling at the same residue in training.\n\n[~11 s]",
+    notes: "One real assay: columns are residues, rows substitutions, outlined cells the test set.\n\nUnder ProteinGym's own random fold — the split PreMode uses within a gene — every test variant has a sibling at the same residue in training.\n\n[~13 s]",
   },
   {
     notes: "ProteinGym's fix is to split by position. Same-residue leakage goes to zero — but every held-out residue still has a trained-on neighbour within eight ångströms. For a model built on that neighbourhood, the leak is total.\n\n[~15 s]",
@@ -286,15 +286,31 @@ logical(2, "Problem and data",
   },
   {
     draw: (s) => {
-      s.addText([
-        { text: "Across all 95 assays: ", options: { bold: true, color: NAVY } },
-        { text: "same-residue leakage 99.8% under random, 0% once positions are split; 8 Å neighbour leakage 100% under modulo, 70% without backbone contacts, 59% under contiguous.", options: {} },
-      ], {
-        x: 0.55, y: 6.30, w: 12.27, h: 0.34, fontSize: 10, color: MUTED,
-        isTextBox: true, margin: 0, valign: "middle", fit: "shrink",
-        objectName: "assay-means",
+      // One pill with a two-line label, not a summary line plus a separate
+      // pill: the enlarged explorer leaves about 0.75in under its caption,
+      // and three stacked rows did not fit without touching the footer.
+      s.addShape(pres.ShapeType.roundRect, {
+        x: 0.55, y: 6.50, w: 0.72, h: 0.26, fill: { color: AMBER },
+        line: { color: AMBER }, rectRadius: 0.13, objectName: "new-pill",
       });
-      contribution(s, "Controlled test, training-set size held fixed: sitting at the test positions is worth +0.184 Spearman, on 94 of 95 assays", 6.64);
+      s.addText("NEW", {
+        x: 0.55, y: 6.50, w: 0.72, h: 0.26, fontSize: 9, bold: true, color: "FFFFFF",
+        align: "center", valign: "middle", isTextBox: true, margin: 0, charSpacing: 1,
+        objectName: "new-pill-text",
+      });
+      s.addText([
+        { text: "Controlled test, training-set size held fixed: sitting at the "
+                + "test positions is worth +0.184 Spearman, on 94 of 95 assays",
+          options: { bold: true, color: NAVY, breakLine: true } },
+        { text: "Across all 95 assays: same-residue leakage 99.8% under random, "
+                + "0% once positions are split; 8 Å neighbour leakage 100% under "
+                + "modulo, 70% without backbone contacts, 59% under contiguous.",
+          options: { color: MUTED } },
+      ], {
+        x: 1.38, y: 6.40, w: 11.44, h: 0.48, fontSize: 9.5, color: INK,
+        isTextBox: true, margin: 0, valign: "middle", lineSpacingMultiple: 1.08,
+        fit: "shrink", objectName: "assay-means",
+      });
     },
     notes: "Hold out the whole protein and both go to zero. These numbers are one assay. A controlled test says what the leak is worth: with the training data and the test set held fixed, sitting at the test positions is worth 0.184 Spearman — ninety-four of ninety-five assays.\n\n[~20 s. This is the strongest number in the talk]",
   },
@@ -302,9 +318,11 @@ logical(2, "Problem and data",
   const state = ["random", "modulo", "contiguous", "logo"][k];
   s.addImage({ path: FIG + "/fig_explorer_" + state + ".png", ...EXP,
                objectName: "explorer" });
-  s.addText("one assay — A0A247D711_LISMN, 87 residues, 1,653 measured substitutions, 372 contacts at 8 Å", {
-    x: 1.83, y: 6.07, w: 9.67, h: 0.26, fontSize: 9.5, color: "8A97A6",
-    isTextBox: true, margin: 0, valign: "middle", align: "center",
+  s.addText("one assay — A0A247D711_LISMN, 87 residues, 1,653 measured substitutions   ·   "
+            + "random / modulo / contiguous are ProteinGym's own supervised CV folds; "
+            + "PreMode splits randomly within one gene", {
+    x: 0.61, y: 6.12, w: 12.12, h: 0.24, fontSize: 9.5, color: "8A97A6",
+    isTextBox: true, margin: 0, valign: "middle", align: "center", fit: "shrink",
     objectName: "explorer-cap",
   });
 });
@@ -367,11 +385,11 @@ logical(3, "Method", "The same network, with and without the contact graph", [
   {
     draw: (s) => {
       s.addShape(pres.ShapeType.line, {
-        x: 5.70, y: 3.92, w: 0.0, h: 0.62,
-        line: { color: CLAY, width: 2.5, dashType: "dash" }, objectName: "ablation-cut",
+        x: 5.53, y: 3.96, w: 0.34, h: 0.52,
+        line: { color: CLAY, width: 2.75 }, objectName: "ablation-cut",
       });
       s.addText("ablation:\nedges off", {
-        x: 5.48, y: 4.60, w: 1.3, h: 0.46, fontSize: 9.5, bold: true, color: CLAY,
+        x: 4.95, y: 4.56, w: 1.5, h: 0.46, fontSize: 9.5, bold: true, color: CLAY,
         align: "center", isTextBox: true, margin: 0, lineSpacingMultiple: 1.05,
         objectName: "ablation-label",
       });
@@ -452,7 +470,7 @@ logical(5, "Results", "Across proteins, that value nearly vanishes", [
     fit: "shrink", objectName: "logo-95",
   });
   if (k === 1) {
-    contribution(s, "Paired on the same assays: 0.019 less across proteins than within one", 6.52);
+    contribution(s, "Paired on the same assays: 0.019 less across proteins than within one", 6.52, 6.95);
     s.addText("github.com/deeppatel96/structure-vs-leakage", {
       x: 8.60, y: 6.52, w: 4.22, h: 0.26, fontSize: 10.5, color: TEAL, align: "right",
       valign: "middle", isTextBox: true, margin: 0, objectName: "repo-link",

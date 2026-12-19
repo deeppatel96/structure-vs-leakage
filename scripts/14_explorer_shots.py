@@ -125,11 +125,11 @@ def build(folds, g):
 
 # ---------------------------------------------------------------- rendering
 
-CELL_W, CELL_H = 18, 20
-PAD_L, PAD_T = 54, 26
+CELL_W, CELL_H = 26, 22
+PAD_L, PAD_T = 68, 32
 GRID_W, GRID_H = None, None
-FOLD_H = 206
-PANEL_W = 1760
+FOLD_H = 232
+PANEL_W = 2382   # = PAD_L + 87*CELL_W + 10 + panel padding
 
 NEUTRAL = (236, 239, 243)
 NEG = (158, 43, 31)
@@ -161,16 +161,16 @@ def grid_svg(d, state):
     # amino-acid row labels
     for a, i in row.items():
         parts.append(
-            '<text x="%d" y="%.1f" font-size="14" fill="%s" text-anchor="end" '
+            '<text x="%d" y="%.1f" font-size="20" fill="%s" text-anchor="end" '
             'font-family="IBM Plex Mono, Menlo, monospace">%s</text>'
-            % (PAD_L - 7, PAD_T + i * CELL_H + CELL_H / 2 + 4, MUTED, a))
+            % (PAD_L - 9, PAD_T + i * CELL_H + CELL_H / 2 + 5, MUTED, a))
 
     # position ruler
     for p in range(10, n + 1, 10):
         parts.append(
-            '<text x="%.1f" y="%d" font-size="13" fill="%s" text-anchor="middle" '
+            '<text x="%.1f" y="%d" font-size="18" fill="%s" text-anchor="middle" '
             'font-family="IBM Plex Mono, Menlo, monospace">%d</text>'
-            % (PAD_L + (p - 0.5) * CELL_W, PAD_T - 10, MUTED, p))
+            % (PAD_L + (p - 0.5) * CELL_W, PAD_T - 12, MUTED, p))
 
     cells, marks = [], []
     for k in range(len(d["pos"])):
@@ -192,7 +192,7 @@ def grid_svg(d, state):
 
 def fold_svg(d, state):
     test = set(d["states"][state]["test_res"])
-    w, h = 1080, FOLD_H
+    w, h = 1420, FOLD_H
     m = 24
     xy = [(m + p[0] * (w - 2 * m), h - m - p[1] * (h - 2 * m)) for p in d["xy"]]
     parts = ['<svg width="%d" height="%d" viewBox="0 0 %d %d">' % (w, h, w, h)]
@@ -225,28 +225,28 @@ def page(d, state):
  body{background:#fff;font-family:'IBM Plex Sans',-apple-system,'Helvetica Neue',sans-serif;
       color:#0F1B2D;-webkit-font-smoothing:antialiased}
  .panel{width:%(pw)dpx;background:#fff;border:1px solid #e3e6ea;border-radius:10px;
-        padding:20px 22px 18px}
+        padding:24px 26px 22px}
  .panel-head{display:flex;align-items:center;justify-content:space-between;
              padding-bottom:14px;border-bottom:1px solid #edf0f3;margin-bottom:16px}
- .panel-title{font-size:21px;font-weight:600;letter-spacing:-.01em}
+ .panel-title{font-size:30px;font-weight:600;letter-spacing:-.01em}
  .segs{display:flex;gap:2px;background:#eef1f4;border-radius:7px;padding:3px}
- .seg{font:500 14.5px/1 'IBM Plex Sans',sans-serif;color:#55657A;background:none;
-      border:0;border-radius:5px;padding:8px 15px}
+ .seg{font:500 20px/1 'IBM Plex Sans',sans-serif;color:#55657A;background:none;
+      border:0;border-radius:5px;padding:9px 18px}
  .seg.on{background:#fff;color:#2a78d6;box-shadow:0 1px 2px rgba(15,27,45,.14);font-weight:600}
- .lower{display:flex;gap:26px;margin-top:14px;align-items:flex-start}
- .sub{font:600 12.5px/1 'IBM Plex Sans',sans-serif;letter-spacing:.09em;
+ .lower{display:flex;gap:34px;margin-top:14px;align-items:flex-start}
+ .sub{font:600 17px/1 'IBM Plex Sans',sans-serif;letter-spacing:.09em;
       text-transform:uppercase;color:#8a97a6;margin-bottom:8px}
  .subrow{display:flex;align-items:center;justify-content:space-between}
- .key{display:flex;align-items:center;gap:8px;font:500 12.5px/1 'IBM Plex Sans',sans-serif;
+ .key{display:flex;align-items:center;gap:8px;font:500 17px/1 'IBM Plex Sans',sans-serif;
       letter-spacing:.06em;text-transform:uppercase;color:#8a97a6;margin-bottom:8px}
- .ramp{width:132px;height:9px;border-radius:2px;
+ .ramp{width:184px;height:12px;border-radius:2px;
        background:linear-gradient(90deg,#9e2b1f,#eceff3 50%%,#1c7293)}
  .readout{flex:1}
  .stat{margin-bottom:16px}
- .stat-k{font-size:14.5px;color:#2a78d6;font-weight:500}
- .stat-v{font:600 40px/1.05 'IBM Plex Sans',sans-serif;letter-spacing:-.02em}
- .stat-n{font-size:14px;color:#8a97a6;margin-top:3px}
- .caption{height:44px;font-size:15px;line-height:1.45;color:#55657A;
+ .stat-k{font-size:20px;color:#2a78d6;font-weight:500}
+ .stat-v{font:600 54px/1.05 'IBM Plex Sans',sans-serif;letter-spacing:-.02em}
+ .stat-n{font-size:19px;color:#8a97a6;margin-top:3px}
+ .caption{height:60px;font-size:20px;line-height:1.45;color:#55657A;
           margin-top:12px;padding-top:11px;border-top:1px solid #edf0f3}
 </style></head><body>
 <div class="panel">
