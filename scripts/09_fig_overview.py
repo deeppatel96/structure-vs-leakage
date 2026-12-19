@@ -43,7 +43,7 @@ UNIT_IN = 0.427
 
 
 def box(ax, x, y, w, h, label, sub=None, edge=INK_SOFT, face="white", fs=6.2,
-        sub_fs=5.0):
+        sub_fs=5.6):
     """A labelled box. Title and subtitle are stacked from the box centre,
     with the gap scaled by how many lines each one has, so a two-line title
     never lands on top of its subtitle."""
@@ -86,7 +86,7 @@ def panel_a(ax):
     ax.text(0.89, 1.79, "DMS assay", ha="center", va="center",
             fontsize=6.2, color=INK, zorder=4)
     ax.text(0.89, 1.645, "95 assays, 548k variants", ha="center", va="center",
-            fontsize=5.0, color=INK_SOFT, zorder=4)
+            fontsize=5.6, color=INK_SOFT, zorder=4)
     for i in range(9):
         for j in range(4):
             ax.add_patch(plt.Rectangle(
@@ -94,7 +94,7 @@ def panel_a(ax):
                 facecolor=[PALE, BLUE, DEEP, PALE, BLUE][(i * 3 + j) % 5],
                 edgecolor="none", zorder=4))
     ax.text(0.89, 0.875, "positions $\\times$ substitutions", ha="center",
-            va="center", fontsize=4.5, color=INK_SOFT, zorder=4)
+            va="center", fontsize=5.2, color=INK_SOFT, zorder=4)
 
     # --- two representation paths ---
     box(ax, 2.05, 1.72, 1.72, 0.58, "Wild-type sequence",
@@ -111,9 +111,9 @@ def panel_a(ax):
         linewidth=1.0, edgecolor=GREEN, facecolor="white", zorder=3))
     ax.text(4.96, 0.895, "8 Å contact graph", ha="center", va="center",
             fontsize=6.2, color=INK, zorder=4)
-    ax.text(4.96, 0.735, "mean degree 9.0", ha="center", va="center",
-            fontsize=5.0, color=INK_SOFT, zorder=4)
-    pts = [(4.72, 0.40), (4.96, 0.57), (5.20, 0.38), (5.09, 0.22), (4.83, 0.23)]
+    ax.text(4.96, 0.690, "mean degree 9.0", ha="center", va="center",
+            fontsize=5.6, color=INK_SOFT, zorder=4)
+    pts = [(4.72, 0.39), (4.96, 0.54), (5.20, 0.37), (5.09, 0.22), (4.83, 0.23)]
     for a in range(len(pts)):
         for b in range(a + 1, len(pts)):
             if abs(a - b) in (1, 2) or (a, b) == (0, 4):
@@ -142,7 +142,7 @@ def panel_a(ax):
     # the ablation, as an annotation on the model rather than a second box
     ax.annotate("ablation: drop every edge\n(same parameters, no 3D context)",
                 xy=(7.33, 0.78), xytext=(7.33, 0.22),
-                ha="center", va="center", fontsize=4.9, color=ORANGE,
+                ha="center", va="center", fontsize=5.4, color=ORANGE,
                 arrowprops=dict(arrowstyle="-|>", color=ORANGE,
                                 linewidth=0.9, mutation_scale=8))
 
@@ -153,7 +153,7 @@ def panel_b(ax):
     ax.axis("off")
 
     n = 20
-    w, gap = 0.315, 0.048
+    w, gap = 0.258, 0.042
     x0 = 1.52
 
     regimes = [
@@ -176,7 +176,7 @@ def panel_b(ax):
                 facecolor=(ORANGE if held else PALE),
                 edgecolor="white", linewidth=0.6, zorder=3))
         ax.text(x0 + n * (w + gap) + 0.12, y + 0.105, note,
-                ha="left", va="center", fontsize=4.7, color=INK_SOFT)
+                ha="left", va="center", fontsize=5.4, color=INK_SOFT)
 
     ax.text(1.42, 0.33, "Leave-one-\ngroup-out", ha="right", va="center",
             fontsize=5.4, color=INK)
@@ -192,11 +192,11 @@ def panel_b(ax):
                 [0.165, 0.165], color=GRID, linewidth=1.4, zorder=2)
     ax.text(x0 + n * (w + gap) + 0.12, 0.33,
             "whole homology groups held out\n(65 groups over 76 proteins)",
-            ha="left", va="center", fontsize=4.7, color=INK_SOFT)
+            ha="left", va="center", fontsize=5.4, color=INK_SOFT)
 
     ax.text(x0, 1.92, "one toy 20-residue protein; "
             "orange = held out, blue = trained on",
-            ha="left", va="center", fontsize=4.7, color=INK_SOFT)
+            ha="left", va="center", fontsize=5.2, color=INK_SOFT)
 
 
 def main(out_dir):

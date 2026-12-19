@@ -164,7 +164,7 @@ def main():
 
 def _figure(tidy, dd, out_dir):
     fig, (ax1, ax2) = plt.subplots(
-        1, 2, figsize=(11.0, 4.4), gridspec_kw={"width_ratios": [1.65, 1.0]}
+        1, 2, figsize=(8.4, 3.5), gridspec_kw={"width_ratios": [1.65, 1.0]}
     )
 
     # Panel A: contiguous, the honest split, type-balanced.

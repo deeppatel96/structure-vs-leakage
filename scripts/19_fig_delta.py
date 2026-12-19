@@ -97,7 +97,7 @@ def main(out_dir="derived/figures"):
     alld = np.concatenate([s[2] for s in series])
     pad = 0.06 * (alld.max() - alld.min())
 
-    fig, axes = plt.subplots(len(series), 1, figsize=(7.4, 3.00), dpi=200,
+    fig, axes = plt.subplots(len(series), 1, figsize=(7.4, 2.56), dpi=200,
                              sharex=True)
     axes[0].set_xlim(alld.min() - pad, alld.max() + pad)
 
@@ -120,7 +120,7 @@ def main(out_dir="derived/figures"):
                 va="center", fontsize=9, color=NAVY, fontweight="bold")
         ax.text(-0.015, 0.22, leak,
                 transform=ax.transAxes, ha="right", va="center",
-                fontsize=6.6, color=MUTED)
+                fontsize=7.3, color=MUTED)
         ax.text(1.012, 0.5, f"{wins}/{nn}", transform=ax.transAxes,
                 ha="left", va="center", fontsize=8, color=MUTED)
         ax.set_ylim(-1.0, 0.95)
