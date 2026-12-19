@@ -28,30 +28,35 @@ for n in names:
     notes.append("\n\n".join(paras))
 
 # The cover is physical slide 1 and belongs to no logical slide; everything
-# after it is a build of one of the four.
+# after it is a build of one of the five.
 COVER = "Structure vs. leakage in variant effect prediction"
 
 SLIDES = [
     (1, "Most missense variants have never been measured", 3),
-    (2, "Random splits grade a model on variants it has already seen", 4),
+    (2, "Random splits grade on variants already seen", 4),
     (3, "The same network, with and without the contact graph", 4),
-    (4, "Structure’s value is a property of the split", 5),
+    (4, "Structure’s value depends on the split", 3),
+    (5, "Across proteins, that value nearly vanishes", 2),
 ]
 STEPS = {
     1: ["the uncertainty gap", "what DMS measures, and the data", "what the assays measure"],
     2: ["Random", "Modulo", "Contiguous", "Whole protein"],
     3: ["sequence into ESM-2", "structure into the contact graph", "GATv2 and head", "the ablation cut"],
-    4: ["random", "modulo", "contiguous, and the leaderboard line",
-        "across whole proteins", "why it shrinks is still open, and the close"],
+    4: ["random", "modulo", "contiguous, and the leaderboard line"],
+    5: ["across whole proteins", "why it shrinks is still open, and the close"],
 }
+NLOGICAL = len(SLIDES)
+assert sum(n for _, _, n in SLIDES) + 1 == len(notes), (
+    "SLIDES is out of step with the deck: %d build slides declared + cover, "
+    "%d in the .pptx" % (sum(n for _, _, n in SLIDES), len(notes)))
 spoken = sum(len(re.sub(r"\[[^\]]*\]", "", n).split()) for n in notes)
 
 o = []
 o.append("# Video script — *Structure vs. leakage in variant effect prediction*\n")
 o.append("Deep Patel · CS4762 Machine Learning for Functional Genomics\n")
-o.append("**4 logical slides · %d physical build slides · %d spoken words "
+o.append("**%d logical slides · %d physical build slides · %d spoken words "
          "(~%d:%02d at 150 wpm, ~%d:%02d at 160).** The budget is 1 + 2N minutes for "
-         "N = 1 student, so 3:00.\n" % ((len(notes), spoken)
+         "N = 1 student, so 3:00.\n" % ((NLOGICAL, len(notes), spoken)
          + divmod(round(spoken / 150 * 60), 60)
          + divmod(round(spoken / 160 * 60), 60)))
 o.append("Each physical slide adds one element and carries only its own line in "
@@ -65,7 +70,7 @@ o.append("## Cover — *%s*\n" % COVER)
 o.append(notes[0] + "\n")
 k = 1
 for num, title, nsteps in SLIDES:
-    o.append("## Slide %d of 4 — %s\n" % (num, title))
+    o.append("## Slide %d of %d — %s\n" % (num, NLOGICAL, title))
     for i in range(nsteps):
         o.append("### Build %d/%d — *%s*\n" % (i + 1, nsteps, STEPS[num][i]))
         o.append(notes[k] + "\n")
@@ -89,9 +94,10 @@ o.append("""## Delivery notes
 - Point at the red dashed ablation cut on slide 3's last build.
 - Slow down on slide 4 build 3; the one-hot result is the part an audience
   remembers.
-- **Slide 4 changes figure between builds 3 and 4** — per-assay strips give way
-  to the leave-one-group-out bars. Mark the turn out loud: that is the move
-  from interpolation to transfer, and it is the last idea in the talk.
+- **Slide 4 to slide 5 is the one real topic change in the talk** — per-assay
+  strips give way to the leave-one-group-out bars, and the title changes with
+  them. Mark the turn out loud: that is the move from interpolation to
+  transfer, and it is the last idea in the talk.
 
 ## If you run long
 
@@ -100,7 +106,7 @@ Cut, in this order:
 1. Slide 3 build 3 (attention and head) — the diagram already carries it.
 2. Slide 1 build 3 (what the assays measure).
 3. Slide 2 build 3 (contiguous) — the figure still changes on screen.
-4. On slide 4 build 5, drop the single-seed sentence -- but only if you must;
+4. On slide 5 build 2, drop the single-seed sentence -- but only if you must;
    it is the honest caveat on the headline.
 
 ## If you run short

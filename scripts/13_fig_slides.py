@@ -266,16 +266,6 @@ def fig_paired(graph_json, noedge_json, out_path, delta_csv=None,
                     f"95% CI {ci[0]:+.3f} to {ci[1]:+.3f}",
                     transform=ax.transAxes, ha="left", va="center",
                     fontsize=9, color=MUTED)
-            if reg == "random" and reg in balanced:
-                # A plain-mean CI that clears zero by a thousandth invites the
-                # wrong reading. Say that the sign flips with the convention.
-                ax.text(1.013, -0.22,
-                        f"{balanced[reg]:+.3f} type-balanced:\n"
-                        "the sign flips with\nthe averaging convention",
-                        transform=ax.transAxes, ha="left", va="top",
-                        fontsize=8, color="#8A97A6", linespacing=1.25,
-                        style="italic")
-
         ax.set_ylim(-0.75, 0.95)
         ax.set_yticks([])
         for s in ax.spines.values():
@@ -291,6 +281,11 @@ def fig_paired(graph_json, noedge_json, out_path, delta_csv=None,
         note = "type-balanced means, as in the report:  " + "   ".join(
             f"{REGIME_LABEL[r].lower()} {balanced[r]:+.3f}" for r in order
             if r in balanced)
+        # The random-split plain mean clears zero by a thousandth, so say
+        # once -- here, not in the crowded right-hand column -- that its sign
+        # is an artefact of the averaging convention.
+        if balanced.get("random", 0) < 0:
+            note += "      under random the sign flips with the convention"
         fig.text(0.088, 0.012, note, fontsize=9, color=MUTED, ha="left")
 
     fig.subplots_adjust(left=0.125, right=0.815, top=0.965, bottom=0.175,

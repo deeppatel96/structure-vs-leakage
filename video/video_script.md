@@ -2,7 +2,7 @@
 
 Deep Patel · CS4762 Machine Learning for Functional Genomics
 
-**4 logical slides · 17 physical build slides · 458 spoken words (~3:03 at 150 wpm, ~2:52 at 160).** The budget is 1 + 2N minutes for N = 1 student, so 3:00.
+**5 logical slides · 17 physical build slides · 458 spoken words (~3:03 at 150 wpm, ~2:52 at 160).** The budget is 1 + 2N minutes for N = 1 student, so 3:00.
 
 Each physical slide adds one element and carries only its own line in the presenter notes, so what you read while recording is the words for what is on screen. Advance with the right arrow; every advance is a build, never a new topic.
 
@@ -16,7 +16,7 @@ Hi, I'm Deep Patel. How much of the reported accuracy in variant effect predicti
 
 [~9 s]
 
-## Slide 1 of 4 — Most missense variants have never been measured
+## Slide 1 of 5 — Most missense variants have never been measured
 
 ### Build 1/3 — *the uncertainty gap*
 
@@ -36,7 +36,7 @@ Mostly organismal fitness and enzyme activity; ninety-five of two hundred sevent
 
 [~7 s]
 
-## Slide 2 of 4 — Random splits grade a model on variants it has already seen
+## Slide 2 of 5 — Random splits grade on variants already seen
 
 ### Build 1/4 — *Random*
 
@@ -64,7 +64,7 @@ Hold out the whole protein and both go to zero. These numbers are one assay. A c
 
 [~20 s. This is the strongest number in the talk]
 
-## Slide 3 of 4 — The same network, with and without the contact graph
+## Slide 3 of 5 — The same network, with and without the contact graph
 
 ### Build 1/4 — *sequence into ESM-2*
 
@@ -90,33 +90,35 @@ Then I delete the edges and change nothing else — that gap is what structure i
 
 [~12 s. Point at the red dashed line]
 
-## Slide 4 of 4 — Structure’s value is a property of the split
+## Slide 4 of 5 — Structure’s value depends on the split
 
-### Build 1/5 — *random*
+### Build 1/3 — *random*
 
 Graph against no edges, one dot per assay. Under a random split the graph is worth three thousandths — the dots straddle zero.
 
 [~10 s]
 
-### Build 2/5 — *modulo*
+### Build 2/3 — *modulo*
 
 Close the same-position leak and the distribution shifts right: plus 0.022, winning on eighty-three percent of assays instead of sixty-two.
 
 [~9 s]
 
-### Build 3/5 — *contiguous, and the leaderboard line*
+### Build 3/3 — *contiguous, and the leaderboard line*
 
 Contiguous, plus 0.026. Nothing about the structure changed — only the chance to ignore it. On ProteinGym's published numbers, one-hot drops from seventh of thirteen to last.
 
 [~13 s. Slow down here]
 
-### Build 4/5 — *across whole proteins*
+## Slide 5 of 5 — Across proteins, that value nearly vanishes
+
+### Build 1/2 — *across whole proteins*
 
 All of that was interpolation — positions held out of a protein the model knows. For transfer I hold out whole homology groups. The graph is worth seven thousandths: paired on the same assays, nineteen thousandths less than within an assay.
 
 [~15 s]
 
-### Build 5/5 — *why it shrinks is still open, and the close*
+### Build 2/2 — *why it shrinks is still open, and the close*
 
 Why it shrinks, I can't say — these ablations run on twelve assays, where every interval is too wide to decide. And all of it is single-seed: the shift is about twice the run-to-run noise. What holds up is the measurement: the same network, worth less when the protein is new. Thank you.
 
@@ -142,9 +144,10 @@ Why it shrinks, I can't say — these ablations run on twelve assays, where ever
 - Point at the red dashed ablation cut on slide 3's last build.
 - Slow down on slide 4 build 3; the one-hot result is the part an audience
   remembers.
-- **Slide 4 changes figure between builds 3 and 4** — per-assay strips give way
-  to the leave-one-group-out bars. Mark the turn out loud: that is the move
-  from interpolation to transfer, and it is the last idea in the talk.
+- **Slide 4 to slide 5 is the one real topic change in the talk** — per-assay
+  strips give way to the leave-one-group-out bars, and the title changes with
+  them. Mark the turn out loud: that is the move from interpolation to
+  transfer, and it is the last idea in the talk.
 
 ## If you run long
 
@@ -153,7 +156,7 @@ Cut, in this order:
 1. Slide 3 build 3 (attention and head) — the diagram already carries it.
 2. Slide 1 build 3 (what the assays measure).
 3. Slide 2 build 3 (contiguous) — the figure still changes on screen.
-4. On slide 4 build 5, drop the single-seed sentence -- but only if you must;
+4. On slide 5 build 2, drop the single-seed sentence -- but only if you must;
    it is the honest caveat on the headline.
 
 ## If you run short

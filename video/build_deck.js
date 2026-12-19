@@ -2,11 +2,11 @@
  * Builds video/structure_vs_leakage_video.pptx -- the deck for the 3-minute
  * project video.
  *
- * Four LOGICAL slides, each emitted as a short run of physical slides that
+ * Five LOGICAL slides, each emitted as a short run of physical slides that
  * add one element at a time. The course handout asks for exactly this:
  * "A good strategy for making slides feel less cluttered is to have elements
  * appear as you talk about them." Advancing through the run plays as a build.
- * The footer therefore shows the logical number ("3 / 4"), not the physical
+ * The footer therefore shows the logical number ("3 / 5"), not the physical
  * one. Narration lives in each physical slide's presenter notes, so the notes
  * you see while recording are the words for what is currently on screen.
  *
@@ -51,14 +51,15 @@ pres.author = "Deep Patel";
 pres.title = "Structure vs. leakage in variant effect prediction";
 
 const FOOT = "Deep Patel  ·  CS4762 Machine Learning for Functional Genomics";
-const NSLIDES = 4;
+const NSLIDES = 5;
 
 pres.defineSlideMaster({
   title: "PLAIN",
   background: { color: "FFFFFF" },
   objects: [
     { text: { text: FOOT, options: { x: 0.55, y: 6.98, w: 9.0, h: 0.28, fontSize: 9, color: "8A97A6", isTextBox: true, margin: 0 } } },
-    { placeholder: { options: { name: "title", type: "title", x: 0.55, y: 0.42, w: 12.25, h: 0.95, fontSize: 31, bold: true, color: NAVY, valign: "top", margin: 0 }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: 0.55, y: 0.42, w: 12.25, h: 0.95, fontSize: 31, bold: true, color: NAVY, valign: "top", margin: 0,
+        fit: "shrink" }, text: "" } },
   ],
   // no slideNumber: the builds would make it count past the logical slide count
 });
@@ -273,7 +274,7 @@ logical(1, "Problem and data",
 const EXP = { x: 1.83, y: 1.20, w: 9.67, h: 4.83 };   // PNGs are 1760 x 879
 
 logical(2, "Problem and data",
-  "Random splits grade a model on variants it has already seen", [
+  "Random splits grade on variants already seen", [
   {
     notes: "One real assay: columns are residues, rows substitutions, outlined cells the test set.\n\nUnder a random split every test variant has a sibling at the same residue in training.\n\n[~11 s]",
   },
@@ -398,16 +399,16 @@ logical(3, "Method", "The same network, with and without the contact graph", [
 /* ============ 4 : what the graph is worth, within and across proteins ==== */
 
 /*
- * The two results slides are one logical slide: the same question (what are
- * the contact edges worth?) asked under two kinds of hold-out. The frame
- * callback swaps figures -- the per-assay strips for the within-assay ladder,
- * then the leave-one-group-out bars for transfer.
+ * Two logical slides, because they answer two different questions and a
+ * viewer reads a new title as a new point: 4 is what the edges are worth
+ * WITHIN a protein as the split tightens, 5 is what survives when the
+ * protein itself is new. Each frame callback swaps its own figure.
  */
 
 const PAIRED = { x: 1.20, y: 1.36, w: 10.90, h: 5.04 };
 const LOGOF  = { x: 1.85, y: 1.34, w: 9.60, h: 4.40 };   // 8.36 x 3.83, enlarged
 
-logical(4, "Results", "Structure’s value is a property of the split", [
+logical(4, "Results", "Structure’s value depends on the split", [
   {
     notes: "Graph against no edges, one dot per assay. Under a random split the graph is worth three thousandths — the dots straddle zero.\n\n[~10 s]",
   },
@@ -417,6 +418,20 @@ logical(4, "Results", "Structure’s value is a property of the split", [
   {
     notes: "Contiguous, plus 0.026. Nothing about the structure changed — only the chance to ignore it. On ProteinGym's published numbers, one-hot drops from seventh of thirteen to last.\n\n[~13 s. Slow down here]",
   },
+], (s, k) => {
+  // The pill lives here, not in a step: step drawings are cumulative, so a
+  // pill added at step 3 would persist into any later step. The frame is the
+  // hook for things that get replaced.
+  s.addImage({ path: FIG + "/fig_slide_paired_" + (k + 1) + ".png", ...PAIRED,
+               objectName: "paired" });
+  if (k === 2) {
+    contribution(s, "Published baselines re-scored: one-hot goes 0.602 — 7th of 13 — to 0.019", 6.52);
+  }
+});
+
+/* ============== 5 : and what survives an unseen protein ================= */
+
+logical(5, "Results", "Across proteins, that value nearly vanishes", [
   {
     notes: "All of that was interpolation — positions held out of a protein the model knows. For transfer I hold out whole homology groups. The graph is worth seven thousandths: paired on the same assays, nineteen thousandths less than within an assay.\n\n[~15 s]",
   },
@@ -424,35 +439,24 @@ logical(4, "Results", "Structure’s value is a property of the split", [
     notes: "Why it shrinks, I can't say — these ablations run on twelve assays, where every interval is too wide to decide. And all of it is single-seed: the shift is about twice the run-to-run noise. What holds up is the measurement: the same network, worth less when the protein is new. Thank you.\n\n[~19 s]",
   },
 ], (s, k) => {
-  // Both pills live here, not in a step: step drawings are cumulative, so a
-  // pill added at step 3 would still be on screen under the one added at
-  // step 5. The frame is the hook for things that get replaced.
-  if (k < 3) {
-    s.addImage({ path: FIG + "/fig_slide_paired_" + (k + 1) + ".png", ...PAIRED,
-                 objectName: "paired" });
-    if (k === 2) {
-      contribution(s, "Published baselines re-scored: one-hot goes 0.602 — 7th of 13 — to 0.019", 6.52);
-    }
-  } else {
-    s.addImage({ path: FIG + "/fig_slide_logo_" + (k - 2) + ".png", ...LOGOF,
-                 objectName: "logo-fig" });
-    s.addText([
-      { text: "Across all 95 assays, leave-one-group-out: ", options: {} },
-      { text: "+0.007", options: { bold: true, color: NAVY } },
-      { text: "  (95% CI −0.002 to +0.016).  Single-seed: the within-assay "
-              + "shift is about twice the run-to-run training noise.", options: {} },
-    ], {
-      x: 1.00, y: 6.12, w: 11.33, h: 0.30, fontSize: 10.5, color: INK,
-      align: "center", valign: "middle", isTextBox: true, margin: 0,
-      fit: "shrink", objectName: "logo-95",
+  s.addImage({ path: FIG + "/fig_slide_logo_" + (k + 1) + ".png", ...LOGOF,
+               objectName: "logo-fig" });
+  s.addText([
+    { text: "Across all 95 assays, leave-one-group-out: ", options: {} },
+    { text: "+0.007", options: { bold: true, color: NAVY } },
+    { text: "  (95% CI −0.002 to +0.016).  Single-seed: the within-assay "
+            + "shift is about twice the run-to-run training noise.", options: {} },
+  ], {
+    x: 1.00, y: 6.12, w: 11.33, h: 0.30, fontSize: 10.5, color: INK,
+    align: "center", valign: "middle", isTextBox: true, margin: 0,
+    fit: "shrink", objectName: "logo-95",
+  });
+  if (k === 1) {
+    contribution(s, "Paired on the same assays: 0.019 less across proteins than within one", 6.52);
+    s.addText("github.com/deeppatel96/structure-vs-leakage", {
+      x: 8.60, y: 6.52, w: 4.22, h: 0.26, fontSize: 10.5, color: TEAL, align: "right",
+      valign: "middle", isTextBox: true, margin: 0, objectName: "repo-link",
     });
-    if (k === 4) {
-      contribution(s, "Paired on the same assays: 0.019 less across proteins than within one", 6.52);
-      s.addText("github.com/deeppatel96/structure-vs-leakage", {
-        x: 8.60, y: 6.52, w: 4.22, h: 0.26, fontSize: 10.5, color: TEAL, align: "right",
-        valign: "middle", isTextBox: true, margin: 0, objectName: "repo-link",
-      });
-    }
   }
 });
 
