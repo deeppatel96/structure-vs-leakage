@@ -228,9 +228,10 @@ function stat(slide, o) {
     x: 0.55, y: 4.86, w: 11.5, h: 0.32, fontSize: 12.5, color: MUTED,
     isTextBox: true, margin: 0, valign: "middle", objectName: "cover-by",
   });
-  s.addNotes("I'm Deep Patel. Across ProteinGym's ninety-five deep "
-    + "mutational scanning assays, how much of our reported accuracy "
-    + "survives a split that doesn't leak?\n\n[~12 s]");
+  s.addNotes("Hi, I'm Deep Patel and I asked this question: Across "
+    + "ProteinGym's ninety-five deep mutational scanning assays, how much "
+    + "of our reported accuracy survives a split that doesn't leak?"
+    + "\n\n[~12 s]");
 }
 
 /*
@@ -249,10 +250,10 @@ const EXP = { x: 0.61, y: 1.06, w: 12.12, h: 5.04 };  // PNGs are 2382 x 991
 logical(1, "Problem and data",
   "Random splits grade on variants already seen", [
   {
-    notes: "To demonstrate the problem I'm showing a single real assay: rows are the variant residues, columns are the protein loci, outlined cells are the held-out test set. Under ProteinGym's random fold, which PreMode also uses, every test variant has a sibling at the same residue in training.\n\n[~27 s]",
+    notes: "To demonstrate the problem I'm showing a single real assay where rows are the variant residues, columns are the protein loci, and outlined cells are the held-out test set. Under ProteinGym's random fold, which PreMode also uses, every test variant has a sibling at the same residue in training.\n\n[~27 s]",
   },
   {
-    notes: "ProteinGym's fix is to split by position, and same-residue leakage drops to zero. But every held-out residue still has a trained-on neighbour within eight ångströms. For a model that's built on neighbourhoods, that leak is total.\n\n[~20 s]",
+    notes: "ProteinGym's fix is to split by position, and same-residue leakage drops to zero. But every held-out residue still has a trained-on neighbour within eight ångströms so a model that includes structure has total leakage.\n\n[~20 s]",
   },
   // The contiguous explorer build was cut. It cost a click and a sentence to
   // land a number -- 59% spatial leakage -- that the argument does not turn
@@ -289,7 +290,7 @@ logical(1, "Problem and data",
         fit: "shrink", objectName: "assay-means",
       });
     },
-    notes: "Hold out the whole protein and both forms of leakage go to zero. But that's one assay, so I ran a controlled version where the only thing that changed was whether the training rows came from those same residues. It inflates Spearman by point-184, on ninety-four of ninety-five.\n\n[~27 s. The strongest number in the talk]",
+    notes: "Hold out the whole protein and both forms of leakage go to zero. But that's one assay, so I ran a controlled version where the only thing that changed was whether the training rows came from those same residues. It inflates Spearman by point-184, on almost all the assays.\n\n[~27 s. The strongest number in the talk]",
   },
 ], (s, k) => {
   const state = ["random", "modulo", "logo"][k];
@@ -359,7 +360,7 @@ logical(2, "Method", "The same network, with and without the contact graph", [
       arrow(s, 8.55, 3.59, 9.1, 3.59, "a-gat-head");
       arrow(s, 10.95, 3.59, 11.5, 3.59, "a-head-out");
     },
-    notes: "I deliberately made the model minimal, because I'm testing the evaluation, not the architecture. ESM-2 encodes what evolution tolerates at each position; structure comes in as one node per residue, with an edge wherever two alpha carbons sit within eight ångströms.\n\n[~25 s]",
+    notes: "I deliberately made the model minimal, because I'm testing the evaluation, not the architecture. Here, ESM-2 encodes what evolution tolerates at each position; structure comes in as one node per residue, with an edge wherever two alpha carbons sit within eight ångströms.\n\n[~25 s]",
   },
   {
     draw: (s) => {
@@ -414,16 +415,16 @@ const LOGOF  = { x: 1.85, y: 1.34, w: 9.60, h: 4.40 };   // 8.36 x 3.83, enlarge
 
 logical(3, "Results", "What structure is worth, and where it stops", [
   {
-    notes: "One dot per assay: the graph minus the same network with no edges. Under a random split, structure is worth nothing.\n\n[~11 s]",
+    notes: "In this chart we draw one dot per assay of the difference in Spearman with and without the contact graph. Under a random split, structure is worth nothing.\n\n[~11 s]",
   },
   {
-    notes: "But close the same-position leak and the distribution shifts right \u2014 plus point-o-22, winning on eighty-three percent of assays instead of sixty-two.\n\n[~12 s]",
+    notes: "But close the same-position leak and the distribution shifts slightly right, winning on eighty-three percent of assays instead of sixty-two.\n\n[~12 s]",
   },
   {
-    notes: "And with a contiguous block held out, plus point-o-26. Nothing about the protein changed \u2014 only the model's chance to ignore it. Re-scoring ProteinGym's leaderboard this way, one-hot falls from seventh to last.\n\n[~20 s. Slow down here]",
+    notes: "And with a contiguous block held out, even more. Nothing about the protein changed — only the model's chance to ignore it. Re-scoring ProteinGym's leaderboard this way, one-hot falls from seventh to last.\n\n[~20 s. Slow down here]",
   },
   {
-    notes: "But hold out a whole protein family and the gain nearly vanishes, plus point-o-07. So structure helps \u2014 inside a protein you've already trained on. Single seed, and why it shrinks is still open. What holds up is the measurement. Thank you.\n\n[~23 s]",
+    notes: "But hold out a whole protein family and the gain nearly vanishes, plus point-o-07. So this suggests that structure only helps inside a protein you've already trained on. In terms of future work, this would benefit from more random seeds and work on understanding exactly why it shrinks. What does hold up though, is the measurement. Thank you.\n\n[~23 s]",
   },
 ], (s, k) => {
   if (k < 3) {

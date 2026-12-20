@@ -2,7 +2,7 @@
 
 Deep Patel · CS4762 Machine Learning for Functional Genomics
 
-**3 logical slides · 10 physical build slides · 345 spoken words (~2:18 at 150 wpm, ~2:09 at 160).** The budget is 1 + 2N minutes for N = 1 student, so 3:00.
+**3 logical slides · 10 physical build slides · 374 spoken words (~3:24 at the measured 110 wpm, ~3:00 at 125).** The budget is 1 + 2N minutes for N = 1 student, so 3:00.
 
 Each physical slide adds one element and carries only its own line in the presenter notes, so what you read while recording is the words for what is on screen. Advance with the right arrow; every advance is a build, never a new topic.
 
@@ -12,7 +12,7 @@ This file is generated from the deck's own notes. Edit narration in `video/build
 
 ## Cover — *Structure vs. leakage in variant effect prediction*
 
-Hi, I'm Deep Patel. Across ProteinGym's ninety-five deep mutational scanning assays, how much of our reported accuracy survives a split that doesn't leak?
+Hi, I'm Deep Patel and I asked this question: Across ProteinGym's ninety-five deep mutational scanning assays, how much of our reported accuracy survives a split that doesn't leak?
 
 [~12 s]
 
@@ -20,13 +20,13 @@ Hi, I'm Deep Patel. Across ProteinGym's ninety-five deep mutational scanning ass
 
 ### Build 1/3 — *Random*
 
-To demonstrate the problem I'm showing a single real assay: rows are the variant residues, columns are the protein loci, and outlined cells are the held-out test set. Under ProteinGym's random fold, which PreMode also uses, every test variant has a sibling at the same residue in training.
+To demonstrate the problem I'm showing a single real assay where rows are the variant residues, columns are the protein loci, and outlined cells are the held-out test set. Under ProteinGym's random fold, which PreMode also uses, every test variant has a sibling at the same residue in training.
 
 [~27 s]
 
 ### Build 2/3 — *Modulo*
 
-ProteinGym's fix is to split by position, and same-residue leakage drops to zero. But every held-out residue still has a trained-on neighbour within eight ångströms. For a model that's built on neighbourhoods, that leak is total.
+ProteinGym's fix is to split by position, and same-residue leakage drops to zero. But every held-out residue still has a trained-on neighbour within eight ångströms so a model that includes structure has total leakage.
 
 [~20 s]
 
@@ -54,25 +54,25 @@ Then I delete the edges and change nothing else, so whatever gap opens up is wha
 
 ### Build 1/4 — *random*
 
-One dot per assay: the graph minus the same network with no edges. Under a random split, structure is worth nothing.
+In this chart we draw one dot per assay of the difference in Spearman with and without the contact graph. Under a random split, structure is worth nothing.
 
 [~11 s]
 
 ### Build 2/4 — *modulo*
 
-But close the same-position leak and the distribution shifts right — plus point-o-22, winning on eighty-three percent of assays instead of sixty-two.
+But close the same-position leak and the distribution shifts slightly right, winning on eighty-three percent of assays instead of sixty-two.
 
 [~12 s]
 
 ### Build 3/4 — *contiguous, and the leaderboard line*
 
-And with a contiguous block held out, plus point-o-twenty-six. Nothing about the protein changed — only the model's chance to ignore it. Re-scoring ProteinGym's leaderboard this way, one-hot falls from seventh to last.
+And with a contiguous block held out, even more. Nothing about the protein changed — only the model's chance to ignore it. Re-scoring ProteinGym's leaderboard this way, one-hot falls from seventh to last.
 
 [~20 s. Slow down here]
 
 ### Build 4/4 — *across whole proteins, and the close*
 
-But hold out a whole protein family and the gain nearly vanishes, plus point-o-07. So structure helps — inside a protein you've already trained on. This would benefit from more random seeds and understanding why it shrinks is still open. What holds up is the measurement. Thank you.
+But hold out a whole protein family and the gain nearly vanishes, plus point-o-07. So this suggests that structure only helps inside a protein you've already trained on. In terms of future work, this would benefit from more random seeds and work on understanding exactly why it shrinks. What does hold up though, is the measurement. Thank you.
 
 [~23 s]
 

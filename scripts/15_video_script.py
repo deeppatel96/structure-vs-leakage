@@ -51,11 +51,14 @@ spoken = sum(len(re.sub(r"\[[^\]]*\]", "", n).split()) for n in notes)
 o = []
 o.append("# Video script — *Structure vs. leakage in variant effect prediction*\n")
 o.append("Deep Patel · CS4762 Machine Learning for Functional Genomics\n")
+# 110 wpm is measured, not assumed: the first rehearsal reached slide 3 --
+# 328 words at the time -- at exactly 3:00. 125 is the stretch target if the
+# delivery tightens; do not budget against it.
 o.append("**%d logical slides · %d physical build slides · %d spoken words "
-         "(~%d:%02d at 150 wpm, ~%d:%02d at 160).** The budget is 1 + 2N minutes for "
-         "N = 1 student, so 3:00.\n" % ((NLOGICAL, len(notes), spoken)
-         + divmod(round(spoken / 150 * 60), 60)
-         + divmod(round(spoken / 160 * 60), 60)))
+         "(~%d:%02d at the measured 110 wpm, ~%d:%02d at 125).** The budget is "
+         "1 + 2N minutes for N = 1 student, so 3:00.\n" % ((NLOGICAL, len(notes), spoken)
+         + divmod(round(spoken / 110 * 60), 60)
+         + divmod(round(spoken / 125 * 60), 60)))
 o.append("Each physical slide adds one element and carries only its own line in "
          "the presenter notes, so what you read while recording is the words for "
          "what is on screen. Advance with the right arrow; every advance is a "
