@@ -35,16 +35,15 @@ SLIDES = [
     (1, "Most missense variants have never been measured", 2),
     (2, "Random splits grade on variants already seen", 4),
     (3, "The same network, with and without the contact graph", 3),
-    (4, "Structure’s value depends on the split", 3),
-    (5, "Across proteins, that value nearly vanishes", 2),
+    (4, "What structure is worth, and where it stops", 4),
 ]
 STEPS = {
     1: ["the uncertainty gap", "what DMS measures, the data, and the assay types"],
     2: ["Random", "Modulo", "Contiguous", "Whole protein"],
     3: ["sequence into ESM-2", "structure, the contact graph and the network",
         "the ablation cut"],
-    4: ["random", "modulo", "contiguous, and the leaderboard line"],
-    5: ["across whole proteins", "why it shrinks is still open, and the close"],
+    4: ["random", "modulo", "contiguous, and the leaderboard line",
+        "across whole proteins, and the close"],
 }
 NLOGICAL = len(SLIDES)
 assert sum(n for _, _, n in SLIDES) + 1 == len(notes), (
@@ -55,11 +54,14 @@ spoken = sum(len(re.sub(r"\[[^\]]*\]", "", n).split()) for n in notes)
 o = []
 o.append("# Video script — *Structure vs. leakage in variant effect prediction*\n")
 o.append("Deep Patel · CS4762 Machine Learning for Functional Genomics\n")
+# 110 wpm is measured, not assumed: the first rehearsal reached slide 3 --
+# 328 words at the time -- at exactly 3:00. 125 is the stretch target if the
+# delivery tightens; do not budget against it.
 o.append("**%d logical slides · %d physical build slides · %d spoken words "
-         "(~%d:%02d at 150 wpm, ~%d:%02d at 160).** The budget is 1 + 2N minutes for "
-         "N = 1 student, so 3:00.\n" % ((NLOGICAL, len(notes), spoken)
-         + divmod(round(spoken / 150 * 60), 60)
-         + divmod(round(spoken / 160 * 60), 60)))
+         "(~%d:%02d at the measured 110 wpm, ~%d:%02d at 125).** The budget is "
+         "1 + 2N minutes for N = 1 student, so 3:00.\n" % ((NLOGICAL, len(notes), spoken)
+         + divmod(round(spoken / 110 * 60), 60)
+         + divmod(round(spoken / 125 * 60), 60)))
 o.append("Each physical slide adds one element and carries only its own line in "
          "the presenter notes, so what you read while recording is the words for "
          "what is on screen. Advance with the right arrow; every advance is a "
@@ -81,7 +83,7 @@ o.append("""## Delivery notes
 
 - **Introduce yourself in the first four words.** The handout asks for it
   explicitly, and it is already the opening of the cover slide. Hold the cover
-  for the one sentence only -- it is the one slide with nothing to look at.
+  for the one sentence only — it is the one slide with nothing to look at.
 - **Slide 2 is the argument.** Four clicks through the hold-out explorer, every
   one on a real assay. Don't rush builds 1 and 2 — the modulo step
   (same-residue leakage 0%, 8 Å leakage 100%) is the most important beat in the
@@ -96,28 +98,31 @@ o.append("""## Delivery notes
   cutting the structure arrow is the whole experiment in one mark.
 - Slow down on slide 4 build 3; the one-hot result is the part an audience
   remembers.
-- **Slide 4 to slide 5 is the one real topic change in the talk** — per-assay
-  strips give way to the leave-one-group-out bars, and the title changes with
-  them. Mark the turn out loud: that is the move from interpolation to
-  transfer, and it is the last idea in the talk.
+- **Slide 4 build 4 is the one real topic change in the talk** — the per-assay
+  strips give way to the leave-one-group-out bars. Nothing on screen announces
+  it, so mark the turn out loud: that is the move from interpolation to
+  transfer, and it is the last idea in the talk. Pause before "But hold out a
+  whole protein family."
 
 ## If you run long
 
 Cut, in this order:
 
 1. Slide 2 build 3 (contiguous) — the figure still changes on screen.
-2. Trim the PreMode/SSEmb comparison on slide 3 build 3 to the PreMode half;
-   the SSEmb card can stand unspoken.
-3. On slide 5 build 2, drop the single-seed sentence -- but only if you must;
-   it is the honest caveat on the headline.
+2. Slide 4 build 3, the leaderboard sentence — the footer line carries it.
+3. Slide 4 build 4, the single-seed caveat — but only if you must; it is the
+   honest hedge on the closing number.
 
-The two easiest cuts (the assay-type line and the attention line) are already
-taken: both builds were merged into their predecessors.
+Everything else is already cut. The script ran 505 words at the first
+rehearsal, which came in at 3:00 through slide 3 alone; it now runs about 330,
+and the measured delivery rate it is budgeted against is ~110 wpm, not 160.
 
 ## If you run short
 
 Add on slide 4 build 3: *"Rank correlation between the random and contiguous
 leaderboards is 0.10 — fifty-four places of movement across thirteen methods."*
+Or restore the twelve-assay caveat on build 4: *"Twelve assays, and every
+interval too wide to say why it shrinks."*
 
 ## Where each claim comes from
 
