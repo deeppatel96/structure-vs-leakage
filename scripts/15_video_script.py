@@ -32,19 +32,15 @@ for n in names:
 COVER = "Structure vs. leakage in variant effect prediction"
 
 SLIDES = [
-    (1, "Most missense variants have never been measured", 2),
-    (2, "Random splits grade on variants already seen", 4),
-    (3, "The same network, with and without the contact graph", 3),
-    (4, "Structure’s value depends on the split", 3),
-    (5, "Across proteins, that value nearly vanishes", 2),
+    (1, "Random splits grade on variants already seen", 3),
+    (2, "The same network, with and without the contact graph", 2),
+    (3, "What structure is worth, and where it stops", 4),
 ]
 STEPS = {
-    1: ["the uncertainty gap", "what DMS measures, the data, and the assay types"],
-    2: ["Random", "Modulo", "Contiguous", "Whole protein"],
-    3: ["sequence into ESM-2", "structure, the contact graph and the network",
-        "the ablation cut"],
-    4: ["random", "modulo", "contiguous, and the leaderboard line"],
-    5: ["across whole proteins", "why it shrinks is still open, and the close"],
+    1: ["Random", "Modulo", "Whole protein, and the controlled test"],
+    2: ["the whole pipeline", "the ablation cut"],
+    3: ["random", "modulo", "contiguous, and the leaderboard line",
+        "across whole proteins, and the close"],
 }
 NLOGICAL = len(SLIDES)
 assert sum(n for _, _, n in SLIDES) + 1 == len(notes), (
@@ -82,48 +78,51 @@ o.append("""## Delivery notes
 - **Introduce yourself in the first four words.** The handout asks for it
   explicitly, and it is already the opening of the cover slide. Hold the cover
   for the one sentence only -- it is the one slide with nothing to look at.
-- **Slide 2 is the argument.** Four clicks through the hold-out explorer, every
-  one on a real assay. Don't rush builds 1 and 2 — the modulo step
-  (same-residue leakage 0%, 8 Å leakage 100%) is the most important beat in the
-  talk.
+- **Slide 1 is the argument** — three clicks through the hold-out explorer,
+  every one on a real assay. Don't rush build 2: the modulo step (same-residue
+  leakage 0%, 8 Å leakage 100%) is the most important beat in the talk.
 - **Say "modulo" specifically** when you say spatial leakage is total. Under
   contiguous it is 59%, not ~100%.
-- **The leakage numbers on screen in slide 2 are one assay**, recomputed from
+- **The leakage numbers on screen in slide 1 are one assay**, recomputed from
   that protein's real folds, so they will not match the 95-assay means in the
   report. Say "on this assay" at least once. The only 95-assay claim on the
   slide is the controlled test in the amber pill.
-- **Point at the ablation slash** on slide 3's last build — the clay stroke
-  cutting the structure arrow is the whole experiment in one mark.
-- Slow down on slide 4 build 3; the one-hot result is the part an audience
+- **Point at the ablation slash** on slide 2 build 2 — the clay stroke cutting
+  the structure arrow is the whole experiment in one mark. The SSEmb card next
+  to it is deliberately unspoken; let it sit there.
+- Slow down on slide 3 build 3; the one-hot result is the part an audience
   remembers.
-- **Slide 4 to slide 5 is the one real topic change in the talk** — per-assay
-  strips give way to the leave-one-group-out bars, and the title changes with
-  them. Mark the turn out loud: that is the move from interpolation to
-  transfer, and it is the last idea in the talk.
+- **Slide 3 build 4 is the one real topic change in the talk** — the per-assay
+  strips give way to the leave-one-group-out bars. Nothing on screen announces
+  it, so mark the turn out loud: that is the move from interpolation to
+  transfer, and it is the last idea in the talk. Pause before "But hold out a
+  whole protein family."
 
 ## If you run long
 
 Cut, in this order:
 
-1. Slide 2 build 3 (contiguous) — the figure still changes on screen.
-2. Trim the PreMode/SSEmb comparison on slide 3 build 3 to the PreMode half;
-   the SSEmb card can stand unspoken.
-3. On slide 5 build 2, drop the single-seed sentence -- but only if you must;
-   it is the honest caveat on the headline.
+1. Slide 3 build 3, the one-hot sentence — the amber footer line says it.
+2. Slide 1 build 1, "which PreMode also uses" — the explorer caption used to
+   carry it and the point returns on slide 2.
+3. Slide 3 build 4, the single-seed caveat — only if you must; it is the
+   honest hedge on the closing number, and the figure caption repeats it.
 
-The two easiest cuts (the assay-type line and the attention line) are already
-taken: both builds were merged into their predecessors.
+Everything structural is already cut. The deck went from five logical slides
+and 505 words to three and ~345, which is what the handout allows: 1 + 2N
+minutes and the same number of slides, for N = 1.
 
 ## If you run short
 
-Add on slide 4 build 3: *"Rank correlation between the random and contiguous
+Add on slide 3 build 3: *"Rank correlation between the random and contiguous
 leaderboards is 0.10 — fifty-four places of movement across thirteen methods."*
+Or on slide 1 build 3: *"The same-position gain is worth more than everything
+the contact graph adds."*
 
 ## Where each claim comes from
 
 | Claim | Source |
 |---|---|
-| BRCA1 89.4% VUS (1,759 / 1,967); BRCA2 94.4% | published ClinVar analysis, cited on slide 1 |
 | 217 → 201 → 95 assays | funnel in `scripts/01_select_assays.py` |
 | 547,826 single variants · 76 proteins · median 4,960 | `DMS_substitutions.csv` over the 95 selected |
 | explorer: 87 residues, 1,653 variants, 372 contacts | `derived/graphs/A0A247D711_LISMN.npz` + the CV-fold CSV |
