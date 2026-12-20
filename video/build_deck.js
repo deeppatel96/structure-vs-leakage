@@ -134,6 +134,31 @@ function card(slide, o) {
   });
 }
 
+/* a narrow card for one comparison: a heading and a few short lines, no
+ * bullet glyphs -- with two items per card the grouping already does that job */
+function miniCard(slide, o) {
+  slide.addShape(pres.ShapeType.roundRect, {
+    x: o.x, y: o.y, w: o.w, h: o.h, rectRadius: 0.07,
+    fill: { color: PAPER }, line: { color: PALE, width: 1.25 },
+    objectName: o.name + "-card",
+  });
+  slide.addText(o.head, {
+    x: o.x + 0.12, y: o.y + 0.09, w: o.w - 0.24, h: 0.24, fontSize: 10.5,
+    bold: true, color: NAVY, align: "center", isTextBox: true, margin: 0,
+    valign: "middle", objectName: o.name + "-head",
+  });
+  slide.addText(o.items.map((t, i) => ({
+    text: t,
+    options: i < o.items.length - 1
+      ? { bullet: { indent: 10 }, breakLine: true }
+      : { bullet: { indent: 10 } },
+  })), {
+    x: o.x + 0.20, y: o.y + 0.36, w: o.w - 0.34, h: o.h - 0.46,
+    fontSize: 9, color: INK, isTextBox: true, margin: 0, valign: "top",
+    lineSpacingMultiple: 1.06, paraSpaceAfter: 3, objectName: o.name + "-list",
+  });
+}
+
 /*
  * Emits one physical slide per build step. `steps` is an array of
  * { draw(slide), notes } -- step k's slide carries the drawing of steps 1..k
@@ -254,11 +279,9 @@ logical(1, "Problem and data",
         isTextBox: true, margin: 0, valign: "middle", lineSpacingMultiple: 1.18,
         objectName: "question",
       });
-    },
-    notes: "Deep mutational scanning measures them directly, about nineteen substitutions at every residue. What you see here is ProteinGym's ninety-five: half a million variants, seventy-six proteins.\n\n[~9 s]",
-  },
-  {
-    draw: (s) => {
+      // The assay-type strip used to be its own build with its own line of
+      // narration. At three minutes the line was not worth a click: the strip
+      // is self-explanatory and now arrives with the rest of the data.
       s.addText("WHAT THE 95 ASSAYS MEASURE", {
         x: 0.55, y: 5.28, w: 5.0, h: 0.24, fontSize: 9.5, bold: true, color: MUTED,
         charSpacing: 1.2, isTextBox: true, margin: 0, objectName: "strip-head",
@@ -266,7 +289,7 @@ logical(1, "Problem and data",
       s.addImage({ path: FIG + "/fig_slide_datastrip.png", x: 0.55, y: 5.58,
                    w: 12.27, h: 0.71, objectName: "data-strip" });
     },
-    notes: "Mostly organismal fitness and enzyme activity.\n\n[~3 s]",
+    notes: "Deep mutational scanning measures them directly, about nineteen substitutions at every residue. What you see here is ProteinGym's ninety-five: half a million variants, seventy-six proteins.\n\n[~9 s]",
   },
 ]);
 
@@ -299,21 +322,24 @@ logical(2, "Problem and data",
         align: "center", valign: "middle", isTextBox: true, margin: 0, charSpacing: 1,
         objectName: "new-pill-text",
       });
+      // The number leads; the method is the small print under it. The
+      // across-95 leakage figures that used to sit here are what the
+      // explorer above has been showing for three builds, and the notes
+      // already generalise them -- repeating them in six-point grey was
+      // the audience reading instead of listening.
       s.addText([
-        { text: "Controlled test, training-set size held fixed: sitting at the "
-                + "test positions is worth +0.184 Spearman, on 94 of 95 assays",
-          options: { bold: true, color: NAVY, breakLine: true } },
-        { text: "Across all 95 assays: same-residue leakage 99.8% under random, "
-                + "0% once positions are split; 8 Å neighbour leakage 100% under "
-                + "modulo, 70% without backbone contacts, 59% under contiguous.",
-          options: { color: MUTED } },
+        { text: "+0.184 Spearman, just for having seen the position",
+          options: { bold: true, color: NAVY, fontSize: 13, breakLine: true } },
+        { text: "controlled: same test variants, same training-set size, "
+                + "94 of 95 assays",
+          options: { color: MUTED, fontSize: 9.5 } },
       ], {
-        x: 1.38, y: 6.40, w: 11.44, h: 0.48, fontSize: 9.5, color: INK,
-        isTextBox: true, margin: 0, valign: "middle", lineSpacingMultiple: 1.08,
+        x: 1.38, y: 6.38, w: 11.44, h: 0.52, fontSize: 11, color: INK,
+        isTextBox: true, margin: 0, valign: "middle", lineSpacingMultiple: 1.06,
         fit: "shrink", objectName: "assay-means",
       });
     },
-    notes: "Hold out the whole protein and both go to zero. But these are one assay, so I ran a controlled version — training and test sets fixed, the model sitting at the test positions. Worth 0.184 Spearman, on ninety-four of ninety-five.\n\n[~17 s. The strongest number in the talk]",
+    notes: "Hold out the whole protein and both go to zero. But this is one assay, so I ran a controlled version: same test variants, same training-set size, and the only change was whether the training rows came from those same residues. Worth 0.184, on ninety-four of ninety-five.\n\n[~19 s. The strongest number in the talk]",
   },
 ], (s, k) => {
   const state = ["random", "modulo", "contiguous", "logo"][k];
@@ -356,12 +382,12 @@ logical(3, "Method", "The same network, with and without the contact graph", [
         x: 2.85, y: 5.82, w: 2.7, h: 0.44, fontSize: 9.5, color: MUTED, align: "center",
         isTextBox: true, margin: 0, lineSpacingMultiple: 1.05, objectName: "graph-sub",
       });
-      arrow(s, 2.5, 4.69, 3.17, 4.62, "a-str-graph");
-    },
-    notes: "Structure comes in here: one node per residue, an edge wherever two alpha carbons sit within eight ångströms.\n\n[~7 s]",
-  },
-  {
-    draw: (s) => {
+      // The PNG is 2.05in wide but its ink only spans x 3.43-5.12 at this
+      // height, so both arrows aim at the drawing, not at the image box.
+      arrow(s, 2.5, 4.69, 3.38, 4.63, "a-str-graph");
+      // Formerly a third build with its own line ("attention lets each residue
+      // weigh its own contacts"). The diagram already says that, and the talk
+      // needed the seconds elsewhere, so the network arrives with the graph.
       box(s, { name: "gat", x: 6.15, y: 2.97, w: 2.4, h: 1.25, title: "3 × GATv2",
                sub: "graph attention layers", fill: "E7F0F4", border: "9EC3D2" });
       s.addText("661,505 trainable parameters", {
@@ -377,41 +403,46 @@ logical(3, "Method", "The same network, with and without the contact graph", [
         isTextBox: true, margin: 0, lineSpacingMultiple: 1.05, objectName: "metric-sub",
       });
       arrow(s, 5.45, 2.52, 6.15, 3.32, "a-esm-gat");
-      arrow(s, 5.25, 4.52, 6.15, 3.92, "a-graph-gat");
+      arrow(s, 5.09, 4.52, 6.15, 3.92, "a-graph-gat");
       arrow(s, 8.55, 3.59, 9.1, 3.59, "a-gat-head");
       arrow(s, 10.95, 3.59, 11.5, 3.59, "a-head-out");
     },
-    notes: "Attention lets each residue weigh its own contacts rather than average them.\n\n[~5 s]",
+    notes: "Structure comes in here: one node per residue, an edge wherever two alpha carbons sit within eight ångströms.\n\n[~7 s]",
   },
   {
     draw: (s) => {
+      // Centred on, and perpendicular to, a-graph-gat: midpoint (5.62, 4.22),
+      // half-length 0.31in along the normal. Recompute both if that arrow moves.
       s.addShape(pres.ShapeType.line, {
-        x: 5.53, y: 3.96, w: 0.34, h: 0.52,
+        x: 5.467, y: 3.950, w: 0.305, h: 0.540,
         line: { color: CLAY, width: 2.75 }, objectName: "ablation-cut",
       });
       s.addText("ablation:\nedges off", {
-        x: 4.95, y: 4.56, w: 1.5, h: 0.46, fontSize: 9.5, bold: true, color: CLAY,
+        x: 4.87, y: 4.58, w: 1.5, h: 0.46, fontSize: 9.5, bold: true, color: CLAY,
         align: "center", isTextBox: true, margin: 0, lineSpacingMultiple: 1.05,
         objectName: "ablation-label",
       });
-      s.addShape(pres.ShapeType.roundRect, {
-        x: 9.05, y: 1.46, w: 3.78, h: 1.22, fill: { color: PAPER },
-        line: { color: PALE, width: 1.25 }, rectRadius: 0.07, objectName: "differs-card",
+      // Bottom right, under the output arm and clear of the NEW pill at 6.50.
+      // Keywords only -- the full comparison is spoken, not read. The card
+      // headings carry "vs PreMode" / "vs SSEmb" so no bullet repeats them.
+      s.addText("WHAT’S NEW HERE", {
+        x: 8.95, y: 4.86, w: 3.88, h: 0.24, fontSize: 9.5, bold: true,
+        color: MUTED, charSpacing: 1.2, align: "center", isTextBox: true,
+        margin: 0, objectName: "differs-head",
       });
-      s.addText("What’s new here", {
-        x: 9.27, y: 1.56, w: 3.4, h: 0.3, fontSize: 11, bold: true, color: NAVY,
-        isTextBox: true, margin: 0, valign: "middle", objectName: "differs-head",
+      miniCard(s, {
+        name: "differs-premode", x: 8.95, y: 5.16, w: 1.89, h: 0.92,
+        head: "vs PreMode",
+        items: ["context-then-score", "no random splits"],
       });
-      s.addText([
-        { text: "vs PreMode: score after message passing, not through it", options: { bullet: { indent: 10 }, breakLine: true } },
-        { text: "vs PreMode: positions and groups held out, not random", options: { bullet: { indent: 10 }, breakLine: true } },
-        { text: "vs SSEmb: supervised, single-sequence, no alignment", options: { bullet: { indent: 10 } } },
-      ], { x: 9.27, y: 1.88, w: 3.4, h: 0.72, fontSize: 9.5, color: INK, isTextBox: true,
-           margin: 0, valign: "top", lineSpacingMultiple: 1.0, paraSpaceAfter: 3,
-           objectName: "differs-list" });
+      miniCard(s, {
+        name: "differs-ssemb", x: 10.94, y: 5.16, w: 1.89, h: 0.92,
+        head: "vs SSEmb",
+        items: ["no alignment", "8\u202fÅ, not 20 neighbours"],
+      });
       contribution(s, "the edges are the only difference between the two arms", 6.5);
     },
-    notes: "Then I delete the edges and change nothing else, so whatever gap opens up is what structure is worth. Scoring after message passing, not through it, also made this a hundred times cheaper.\n\n[~12 s. Point at the red slash]",
+    notes: "Then I delete the edges and change nothing else, so whatever gap opens up is what structure is worth. Two differences from PreMode: I score after message passing, not through it — a hundred times cheaper — and I hold out positions and homology groups rather than splitting at random. And unlike SSEmb, no alignment: one sequence, eight-ångström contacts rather than twenty nearest neighbours.\n\n[~22 s. Point at the ablation slash, then the two cards]",
   },
 ]);
 

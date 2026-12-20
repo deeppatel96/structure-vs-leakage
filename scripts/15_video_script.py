@@ -32,16 +32,17 @@ for n in names:
 COVER = "Structure vs. leakage in variant effect prediction"
 
 SLIDES = [
-    (1, "Most missense variants have never been measured", 3),
+    (1, "Most missense variants have never been measured", 2),
     (2, "Random splits grade on variants already seen", 4),
-    (3, "The same network, with and without the contact graph", 4),
+    (3, "The same network, with and without the contact graph", 3),
     (4, "Structure’s value depends on the split", 3),
     (5, "Across proteins, that value nearly vanishes", 2),
 ]
 STEPS = {
-    1: ["the uncertainty gap", "what DMS measures, and the data", "what the assays measure"],
+    1: ["the uncertainty gap", "what DMS measures, the data, and the assay types"],
     2: ["Random", "Modulo", "Contiguous", "Whole protein"],
-    3: ["sequence into ESM-2", "structure into the contact graph", "GATv2 and head", "the ablation cut"],
+    3: ["sequence into ESM-2", "structure, the contact graph and the network",
+        "the ablation cut"],
     4: ["random", "modulo", "contiguous, and the leaderboard line"],
     5: ["across whole proteins", "why it shrinks is still open, and the close"],
 }
@@ -87,11 +88,12 @@ o.append("""## Delivery notes
   talk.
 - **Say "modulo" specifically** when you say spatial leakage is total. Under
   contiguous it is 59%, not ~100%.
-- **The numbers on screen in slide 2 are one assay.** The grey line underneath
-  gives the 95-assay means. That gap is the point of the caption, not a
-  discrepancy — the explorer recomputes leakage from one protein's real folds,
-  and one protein is not the average.
-- Point at the red dashed ablation cut on slide 3's last build.
+- **The leakage numbers on screen in slide 2 are one assay**, recomputed from
+  that protein's real folds, so they will not match the 95-assay means in the
+  report. Say "on this assay" at least once. The only 95-assay claim on the
+  slide is the controlled test in the amber pill.
+- **Point at the ablation slash** on slide 3's last build — the clay stroke
+  cutting the structure arrow is the whole experiment in one mark.
 - Slow down on slide 4 build 3; the one-hot result is the part an audience
   remembers.
 - **Slide 4 to slide 5 is the one real topic change in the talk** — per-assay
@@ -103,11 +105,14 @@ o.append("""## Delivery notes
 
 Cut, in this order:
 
-1. Slide 3 build 3 (attention and head) — the diagram already carries it.
-2. Slide 1 build 3 (what the assays measure).
-3. Slide 2 build 3 (contiguous) — the figure still changes on screen.
-4. On slide 5 build 2, drop the single-seed sentence -- but only if you must;
+1. Slide 2 build 3 (contiguous) — the figure still changes on screen.
+2. Trim the PreMode/SSEmb comparison on slide 3 build 3 to the PreMode half;
+   the SSEmb card can stand unspoken.
+3. On slide 5 build 2, drop the single-seed sentence -- but only if you must;
    it is the honest caveat on the headline.
+
+The two easiest cuts (the assay-type line and the attention line) are already
+taken: both builds were merged into their predecessors.
 
 ## If you run short
 

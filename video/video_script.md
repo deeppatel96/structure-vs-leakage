@@ -2,7 +2,7 @@
 
 Deep Patel · CS4762 Machine Learning for Functional Genomics
 
-**5 logical slides · 17 physical build slides · 486 spoken words (~3:14 at 150 wpm, ~3:02 at 160).** The budget is 1 + 2N minutes for N = 1 student, so 3:00.
+**5 logical slides · 15 physical build slides · 505 spoken words (~3:22 at 150 wpm, ~3:09 at 160).** The budget is 1 + 2N minutes for N = 1 student, so 3:00.
 
 Each physical slide adds one element and carries only its own line in the presenter notes, so what you read while recording is the words for what is on screen. Advance with the right arrow; every advance is a build, never a new topic.
 
@@ -18,75 +18,63 @@ Hi, I'm Deep Patel. My question is simple: how much of the accuracy we report in
 
 ## Slide 1 of 5 — Most missense variants have never been measured
 
-### Build 1/3 — *the uncertainty gap*
+### Build 1/2 — *the uncertainty gap*
 
 Here is why we care. Most missense variants have no interpretation — in BRCA1, eighty-nine percent sit in ClinVar marked uncertain. Prediction is how that gap closes.
 
 [~10 s]
 
-### Build 2/3 — *what DMS measures, and the data*
+### Build 2/2 — *what DMS measures, the data, and the assay types*
 
-Deep mutational scanning measures them directly, about nineteen substitutions at every residue. What you see here is ProteinGym's ninety-five: half a million variants, seventy-six proteins.
+Deep mutational scanning measures them directly, about nineteen substitutions at every residue. What you see here is ProteinGym's ninety-five assays with half a million variants across seventy-six proteins, measuring properties like fitness, enzyme activity, expression and more.
 
 [~9 s]
-
-### Build 3/3 — *what the assays measure*
-
-Mostly organismal fitness and enzyme activity.
-
-[~3 s]
 
 ## Slide 2 of 5 — Random splits grade on variants already seen
 
 ### Build 1/4 — *Random*
 
-Now the problem. Here you can see one real assay; the outlined cells are the test set. Under ProteinGym's random fold, which PreMode also uses within a gene, every test variant has a sibling at the same residue in training.
+Now to demonstrate the problem I'm showing a single real assay where the rows are the varient residues, the columns are the protein loci and the outlined cells are the held-out test set. Under ProteinGym's random fold, which PreMode also uses within a gene, every test variant has a sibling at the same residue in training leading to 100% leakage from sequential position and structural neighborhood.
 
 [~16 s]
 
 ### Build 2/4 — *Modulo*
 
-ProteinGym's fix is to split by position, and you can see same-residue leakage drop to zero. But underneath, every held-out residue still has a trained-on neighbour within eight ångströms. For a model built on neighbourhoods, that leak is total.
+ProteinGym's fix is to split by position, and you can see same-residue leakage drop to zero. But underneath, every held-out residue still has a trained-on neighbour within eight ångströms. For a model that's built on neighbourhoods, that leak is total.
 
 [~15 s]
 
 ### Build 3/4 — *Contiguous*
 
-Hold out one contiguous stretch instead, and spatial leakage finally comes down — sixty-one percent here, fifty-nine across all ninety-five.
+If we hold out one contiguous stretch instead, and spatial leakage finally comes down quite a bit to sixty-one percent here, at an average of fifty-nine percent across all assays.
 
 [~8 s]
 
 ### Build 4/4 — *Whole protein*
 
-Hold out the whole protein and both go to zero. But these are one assay, so I ran a controlled version — training and test sets fixed, the model sitting at the test positions. Worth 0.184 Spearman, on ninety-four of ninety-five.
+Hold out the whole protein and both forms of leakage go to zero. But this is for one assay, so I ran a controlled version of this, where we use the same test variants, the same training-set size, and the only thing changed was whether the training rows came from those same residues. What we discovered was that training on the same position across assays inflates Spearman rank correlation coefficient by point-184, on ninety-four of the ninety-five assays.
 
-[~17 s. The strongest number in the talk]
+[~19 s. The strongest number in the talk]
 
 ## Slide 3 of 5 — The same network, with and without the contact graph
 
-### Build 1/4 — *sequence into ESM-2*
+### Build 1/3 — *sequence into ESM-2*
 
-So, the model — deliberately minimal, because I am testing the evaluation, not the architecture. ESM-2 encodes what evolution tolerates at each position.
+For the model, I deliberately made it minimal, because I am testing the evaluation, not the architecture. ESM-2 encodes what evolution tolerates at each position.
 
 [~9 s]
 
-### Build 2/4 — *structure into the contact graph*
+### Build 2/3 — *structure, the contact graph and the network*
 
-Structure comes in here: one node per residue, an edge wherever two alpha carbons sit within eight ångströms.
+Structure comes in here - there's one node per residue and an edge wherever two alpha carbons sit within eight ångströms.
 
 [~7 s]
 
-### Build 3/4 — *GATv2 and head*
+### Build 3/3 — *the ablation cut*
 
-Attention lets each residue weigh its own contacts rather than average them.
+Then I delete the edges and change nothing else, so whatever gap opens up is what structure is worth. This differs from PreMode in that I hold out positions and homology groups rather than splitting at random. And unlike SSEmb, there's no alignment, just one sequence and eight-ångström contacts rather than twenty nearest neighbours.
 
-[~5 s]
-
-### Build 4/4 — *the ablation cut*
-
-Then I delete the edges and change nothing else, so whatever gap opens up is what structure is worth. Scoring after message passing, not through it, also made this a hundred times cheaper.
-
-[~12 s. Point at the red slash]
+[~22 s. Point at the ablation slash, then the two cards]
 
 ## Slide 4 of 5 — Structure’s value depends on the split
 
@@ -98,13 +86,13 @@ So here is the answer: graph against no edges, one dot per assay. Under a random
 
 ### Build 2/3 — *modulo*
 
-But close the same-position leak and the distribution shifts right — plus 0.022, winning on eighty-three percent of assays instead of sixty-two.
+But close the same-position leak and the distribution shifts right — plus point-o-22, winning on eighty-three percent of assays instead of sixty-two.
 
 [~8 s]
 
 ### Build 3/3 — *contiguous, and the leaderboard line*
 
-And contiguous, plus 0.026. Nothing about the protein changed — only the model's chance to ignore it. Re-scoring ProteinGym's published numbers, one-hot falls from seventh of thirteen to last.
+And contiguous, plus point-o-26. Nothing about the protein changed — only the model's chance to ignore it. Re-scoring ProteinGym's published numbers, one-hot falls from seventh of thirteen to last.
 
 [~11 s. Slow down here]
 
@@ -135,11 +123,12 @@ Why it shrinks I cannot tell you — twelve assays, every interval too wide to d
   talk.
 - **Say "modulo" specifically** when you say spatial leakage is total. Under
   contiguous it is 59%, not ~100%.
-- **The numbers on screen in slide 2 are one assay.** The grey line underneath
-  gives the 95-assay means. That gap is the point of the caption, not a
-  discrepancy — the explorer recomputes leakage from one protein's real folds,
-  and one protein is not the average.
-- Point at the red dashed ablation cut on slide 3's last build.
+- **The leakage numbers on screen in slide 2 are one assay**, recomputed from
+  that protein's real folds, so they will not match the 95-assay means in the
+  report. Say "on this assay" at least once. The only 95-assay claim on the
+  slide is the controlled test in the amber pill.
+- **Point at the ablation slash** on slide 3's last build — the clay stroke
+  cutting the structure arrow is the whole experiment in one mark.
 - Slow down on slide 4 build 3; the one-hot result is the part an audience
   remembers.
 - **Slide 4 to slide 5 is the one real topic change in the talk** — per-assay
@@ -151,11 +140,14 @@ Why it shrinks I cannot tell you — twelve assays, every interval too wide to d
 
 Cut, in this order:
 
-1. Slide 3 build 3 (attention and head) — the diagram already carries it.
-2. Slide 1 build 3 (what the assays measure).
-3. Slide 2 build 3 (contiguous) — the figure still changes on screen.
-4. On slide 5 build 2, drop the single-seed sentence -- but only if you must;
+1. Slide 2 build 3 (contiguous) — the figure still changes on screen.
+2. Trim the PreMode/SSEmb comparison on slide 3 build 3 to the PreMode half;
+   the SSEmb card can stand unspoken.
+3. On slide 5 build 2, drop the single-seed sentence -- but only if you must;
    it is the honest caveat on the headline.
+
+The two easiest cuts (the assay-type line and the attention line) are already
+taken: both builds were merged into their predecessors.
 
 ## If you run short
 
