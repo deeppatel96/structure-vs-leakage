@@ -26,6 +26,7 @@
 %   Sequence-separation table  scripts/17_leakage_seqsep.py
 %   The +0.184 same-position
 %   controlled experiment      scripts/18_sameposition_control.py
+%   Seed noise (modulo, 95)    results_esm_{graph,noedge}_fullCV_seed{1,2}.json
 % ---------------------------------------------------------------------------
 \documentclass[11pt]{article}
 \usepackage[margin=0.8in]{geometry}
@@ -312,9 +313,9 @@ genomics, where shared loci let a model ``falsely appear to perform well by
 effectively memorizing the average activity associated with each locus.''
 Two checks in Appendix~\ref{app:robust} bound how strongly this can be read.
 The gain is not a conduit for the residual spatial leak (an assay's gain does
-not track its own neighbour leakage, $\rho = +0.06$, $p = 0.54$), but it is
-only about twice the run-to-run training noise, and which assays benefit does
-not reproduce across independently trained regimes.
+not track its own neighbour leakage, $\rho = +0.06$, $p = 0.54$), and
+three seeds put it at ten times the run-to-run training noise, though
+which assays benefit does not reproduce across independently trained regimes.
 
 All 95 assays are shared with ProteinGym's published supervised benchmark
 (Appendix~\ref{app:leaderboard}). This model places eleventh of thirteen on
@@ -385,8 +386,9 @@ inflates genome-trained models unless explicitly partitioned~\cite{hashfrag}
 --- and chromosome holdout is now the convention there. Supervised variant
 effect prediction still reports random splits as headline numbers.
 
-\paragraph{Limitations.} The 95-assay runs are single-seed, and the shift is
-about twice the seed noise. The 12-assay ablations detect nothing smaller than
+\paragraph{Limitations.} Only the modulo arms are replicated across seeds;
+the random, contiguous and LOGO runs each rest on one training run. The
+12-assay ablations detect nothing smaller than
 $0.028$--$0.061$, so they barely constrain the \emph{cause} of the weak
 transfer effect. LOGO pools assay types and trains across assays rather than
 within one, so split and training regime move together and some cross-protein
@@ -396,9 +398,9 @@ substitution, as PreMode~\cite{premode} does --- was never run at full volume,
 costing two orders of magnitude more compute, so this paper shows that
 context-then-score is cheap, not that mutation injection buys nothing.
 
-The obvious next steps are to rerun the ablation arms at 95 assays, the only
-way to say why the transfer effect is small, with seed replicates at full
-scale and a contact-cutoff sweep, since $8$\,\AA{} was never tuned.
+The obvious next steps are the 12-assay ablations at full scale, seed
+replicates beyond modulo, and a sweep of the $8$\,\AA{} cutoff, which was
+never tuned.
 
 \begin{thebibliography}{9}\footnotesize
 \phantomsection\label{bibstart}
@@ -499,10 +501,15 @@ reached by about 32 positions --- so a split that keeps both sequence flanks
 of a held-out residue in training leaks through the representation even with
 no graph present.
 
-\paragraph{Seed noise.} Three seeds of the same configuration put the standard
-deviation of a single-seed difference at $0.012$. Folding that into the paired
-intervals widens modulo's to $[-0.001, +0.046]$ and contiguous's to
-$[+0.002, +0.050]$ --- the effect is roughly twice the training noise. The
+\paragraph{Seed noise.} Both arms were retrained twice more under the modulo
+split at all 95 assays. The three single-seed deltas are $+0.0225$, $+0.0270$
+and $+0.0232$: a standard deviation of $0.0025$, about a tenth of the effect,
+and folding it into the paired interval gives $[+0.016, +0.029]$. Three LOGO
+seeds on the 12-assay subset put the same quantity at $0.012$, five times
+larger --- a 95-assay mean averages over more assays and five folds, which
+damps run-to-run variation, so the subset figure overstates it. Contiguous
+has no replicates and must borrow the larger number, giving the conservative
+$[+0.002, +0.050]$. The
 per-assay Wilcoxon $p$ of $6 \times 10^{-13}$ describes assays within one
 training run, not the reliability of the shift. Which assays benefit does not
 reproduce across independently trained regimes (rank correlations $+0.08$ to

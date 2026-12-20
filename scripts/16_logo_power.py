@@ -204,46 +204,89 @@ def leakage_vs_gain():
 def seed_noise():
     """How much of the within-assay effect could be one lucky training run?
 
-    Every 95-assay run is single-seed. A Wilcoxon over 95 assays answers "is
-    the graph ahead on more assays than chance IN THIS RUN", which is not the
-    same as "would a rerun show this again". The only seeded arms in the
-    project are the three LOGO seeds, so they give the one available estimate
-    of run-to-run spread.
+    A Wilcoxon over 95 assays answers "is the graph ahead on more assays than
+    chance IN THIS RUN", which is not the same as "would a rerun show this
+    again". Phase J trained both arms twice more under fold_modulo_5 at the
+    full 95 assays, so the modulo row below is a direct measurement rather
+    than an estimate borrowed from the 12-assay LOGO runs.
     """
-    g = [_load(f)["logo"]["mean"] for f in
-         ["results_gat_subset.json", "results_gat_subset_seed1.json",
-          "results_esm_graph_subset_seed2.json"]]
-    n = [_load(f)["logo"]["mean"] for f in
-         ["results_mlp_nostruct_subset.json",
-          "results_mlp_nostruct_subset_seed1.json",
-          "results_esm_noedge_subset_seed2.json"]]
-    sd_seed = math.sqrt(st.stdev(g) ** 2 + st.stdev(n) ** 2)
+    GRAPH = ["results_esm_graph_fullCV.json",
+             "results_esm_graph_fullCV_seed1.json",
+             "results_esm_graph_fullCV_seed2.json"]
+    NOEDGE = ["results_esm_noedge_fullCV.json",
+              "results_esm_noedge_fullCV_seed1.json",
+              "results_esm_noedge_fullCV_seed2.json"]
+    REG = "fold_modulo_5"
+
     print("\n\n5. How much of the within-assay effect is one lucky seed?\n")
-    print("   seed s.d. of an arm's mean: graph %.4f, no edges %.4f"
-          % (st.stdev(g), st.stdev(n)))
-    print("   => s.d. of a SINGLE-SEED difference, training noise alone: %.4f"
-          % sd_seed)
+
+    # --- measured directly, 95 assays, three seeds per arm -----------------
+    per_seed = []
+    for gf, nf in zip(GRAPH, NOEDGE):
+        ga = _load(gf)[REG]["per_assay"]
+        na = _load(nf)[REG]["per_assay"]
+        ids = sorted(set(ga) & set(na))
+        per_seed.append((st.mean(ga[a] for a in ids),
+                         st.mean(na[a] for a in ids),
+                         st.mean(ga[a] - na[a] for a in ids), len(ids)))
+    gm = [x[0] for x in per_seed]
+    nm = [x[1] for x in per_seed]
+    dm = [x[2] for x in per_seed]
+    sd_delta = st.stdev(dm)
+
+    print("   modulo, 95 assays, three independent seeds per arm\n")
+    print("   %-7s %10s %10s %10s" % ("seed", "graph", "no edges", "delta"))
+    for i, (g, n, d, _) in enumerate(per_seed):
+        print("   %-7d %10.4f %10.4f %+10.4f" % (i, g, n, d))
+    print("   %-7s %10.4f %10.4f %+10.4f" % ("mean", st.mean(gm), st.mean(nm),
+                                             st.mean(dm)))
+    print("   %-7s %10.4f %10.4f %10.4f" % ("s.d.", st.stdev(gm),
+                                            st.stdev(nm), sd_delta))
+    print("\n   s.d. of a single-seed modulo delta: %.4f" % sd_delta)
+    print("   mean delta / seed s.d.            : %.1fx" %
+          (st.mean(dm) / sd_delta))
+
+    # --- the 12-assay LOGO seeds, kept as the only handle on LOGO ----------
+    gl = [_load(f)["logo"]["mean"] for f in
+          ["results_gat_subset.json", "results_gat_subset_seed1.json",
+           "results_esm_graph_subset_seed2.json"]]
+    nl = [_load(f)["logo"]["mean"] for f in
+          ["results_mlp_nostruct_subset.json",
+           "results_mlp_nostruct_subset_seed1.json",
+           "results_esm_noedge_subset_seed2.json"]]
+    sd_logo = math.sqrt(st.stdev(gl) ** 2 + st.stdev(nl) ** 2)
+    print("   same quantity from 12-assay LOGO  : %.4f  (%.1fx larger)"
+          % (sd_logo, sd_logo / sd_delta))
+
     print("\n   %-12s %9s %10s %12s %24s"
-          % ("split", "delta", "assay se", "with seed", "conservative 95% CI"))
+          % ("split", "delta", "assay se", "with seed", "95% CI with seed"))
     gc, nc = _load(FULL_CV[0]), _load(FULL_CV[1])
     for regime in ("fold_modulo_5", "fold_contiguous_5"):
         ga, na = gc[regime]["per_assay"], nc[regime]["per_assay"]
         ids = sorted(set(ga) & set(na))
         d = [ga[a] - na[a] for a in ids]
         m, sd, se, _, _, _ = _ci(d)
+        # modulo has its own seeds; contiguous has none, so it borrows them
+        sd_seed = sd_delta if regime == "fold_modulo_5" else sd_logo
         tot = math.sqrt(se ** 2 + sd_seed ** 2)
-        print("   %-12s %+9.4f %10.4f %12.4f   [%+.4f, %+.4f]"
+        print("   %-12s %+9.4f %10.4f %12.4f   [%+.4f, %+.4f]%s"
               % (regime.replace("fold_", "").replace("_5", ""), m, se, tot,
-                 m - 1.96 * tot, m + 1.96 * tot))
-    print("\n   The effect is about twice the run-to-run noise, not twelve")
-    print("   orders of magnitude of it. The p = 6e-13 from the per-assay")
-    print("   Wilcoxon is a statement about assays within one run and should")
+                 m - 1.96 * tot, m + 1.96 * tot,
+                 "" if regime == "fold_modulo_5" else "  (borrowed s.d.)"))
+
+    print("\n   Measured at 95 assays, the modulo effect is about %.0f times"
+          % (st.mean(dm) / sd_delta))
+    print("   the run-to-run training noise, and the interval no longer")
+    print("   touches zero once seed variance is folded in. The earlier")
+    print("   'about twice the noise' came from 12-assay LOGO, which")
+    print("   overstates the spread by %.0fx: a 95-assay mean averages over"
+          % (sd_logo / sd_delta))
+    print("   more assays and 5 folds, which damps it. Contiguous still has")
+    print("   no seed replicates and borrows the LOGO s.d., so its interval")
+    print("   above is the conservative one. Three seeds remains a noisy")
+    print("   basis for a s.d. The p = 6e-13 from the per-assay Wilcoxon is")
+    print("   a statement about assays within one run either way, and should")
     print("   not be quoted as the strength of the finding.")
-    print("   This estimate is conservative: it comes from LOGO on 12 assays,")
-    print("   whereas the 95-assay runs average over more assays and 5 folds,")
-    print("   which should damp seed variance. The truth lies between the")
-    print("   assay-only and the seed-inclusive interval. Three seeds is also")
-    print("   a very noisy basis for a s.d.")
 
 
 def regime_agreement():

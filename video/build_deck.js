@@ -203,7 +203,7 @@ function stat(slide, o) {
     x: 0.55, y: 4.86, w: 11.5, h: 0.32, fontSize: 12.5, color: MUTED,
     isTextBox: true, margin: 0, valign: "middle", objectName: "cover-by",
   });
-  s.addNotes("Hi, I'm Deep Patel. My question is a simple one: how much of "
+  s.addNotes("Hi, I'm Deep Patel. My question is simple: how much of "
     + "the accuracy we report in variant effect prediction survives a "
     + "split that doesn't leak?\n\n[~9 s]");
 }
@@ -227,7 +227,7 @@ logical(1, "Problem and data",
         margin: 0, valign: "top", lineSpacingMultiple: 1.15, objectName: "vus-cap",
       });
     },
-    notes: "Here is why we care. Most missense variants have no interpretation — in BRCA1, eighty-nine percent just sit in ClinVar marked uncertain. Prediction is how that gap closes.\n\n[~10 s]",
+    notes: "Here is why we care. Most missense variants have no interpretation — in BRCA1, eighty-nine percent sit in ClinVar marked uncertain. Prediction is how that gap closes.\n\n[~10 s]",
   },
   {
     draw: (s) => {
@@ -277,7 +277,7 @@ const EXP = { x: 0.61, y: 1.06, w: 12.12, h: 5.04 };  // PNGs are 2382 x 991
 logical(2, "Problem and data",
   "Random splits grade on variants already seen", [
   {
-    notes: "Now the problem. Here you can see one real assay — the outlined cells are the test set. Under ProteinGym's random fold, which PreMode also uses within a gene, every test variant has a sibling at the same residue in training.\n\n[~16 s]",
+    notes: "Now the problem. Here you can see one real assay; the outlined cells are the test set. Under ProteinGym's random fold, which PreMode also uses within a gene, every test variant has a sibling at the same residue in training.\n\n[~16 s]",
   },
   {
     notes: "ProteinGym's fix is to split by position, and you can see same-residue leakage drop to zero. But underneath, every held-out residue still has a trained-on neighbour within eight ångströms. For a model built on neighbourhoods, that leak is total.\n\n[~15 s]",
@@ -313,7 +313,7 @@ logical(2, "Problem and data",
         fit: "shrink", objectName: "assay-means",
       });
     },
-    notes: "Hold out the whole protein and both go to zero. But these are one assay, so I ran a controlled version — training and test sets fixed, the model just sitting at the test positions. Worth 0.184 Spearman, on ninety-four of ninety-five.\n\n[~17 s. The strongest number in the talk]",
+    notes: "Hold out the whole protein and both go to zero. But these are one assay, so I ran a controlled version — training and test sets fixed, the model sitting at the test positions. Worth 0.184 Spearman, on ninety-four of ninety-five.\n\n[~17 s. The strongest number in the talk]",
   },
 ], (s, k) => {
   const state = ["random", "modulo", "contiguous", "logo"][k];
@@ -452,10 +452,10 @@ logical(4, "Results", "Structure’s value depends on the split", [
 
 logical(5, "Results", "Across proteins, that value nearly vanishes", [
   {
-    notes: "All of that was interpolation — positions held out of a protein the model already knows. For real transfer I hold out whole homology groups, and there the graph is worth seven thousandths, nineteen less than within a protein.\n\n[~14 s]",
+    notes: "All of that was interpolation — positions held out of a protein the model already knows. For transfer I hold out whole homology groups, and there the graph is worth seven thousandths, nineteen less than within a protein.\n\n[~14 s]",
   },
   {
-    notes: "Why it shrinks I honestly cannot tell you — twelve assays, every interval too wide to decide. It is also single-seed: the shift is about twice the run-to-run noise. What does hold up is the measurement — the same network, worth less the moment the protein is new. Thank you.\n\n[~18 s]",
+    notes: "Why it shrinks I cannot tell you — twelve assays, every interval too wide to decide, and this transfer number is one seed. The within-assay shift does replicate: three seeds put it at ten times the training noise. What holds up is the measurement — the same network, worth less when the protein is new. Thank you.\n\n[~19 s]",
   },
 ], (s, k) => {
   s.addImage({ path: FIG + "/fig_slide_logo_" + (k + 1) + ".png", ...LOGOF,
@@ -463,8 +463,8 @@ logical(5, "Results", "Across proteins, that value nearly vanishes", [
   s.addText([
     { text: "Across all 95 assays, leave-one-group-out: ", options: {} },
     { text: "+0.007", options: { bold: true, color: NAVY } },
-    { text: "  (95% CI −0.002 to +0.016).  Single-seed: the within-assay "
-            + "shift is about twice the run-to-run training noise.", options: {} },
+    { text: "  (95% CI −0.002 to +0.016), single seed.  The within-assay shift "
+            + "replicates: ten times the training noise over three seeds.", options: {} },
   ], {
     x: 1.00, y: 6.12, w: 11.33, h: 0.30, fontSize: 10.5, color: INK,
     align: "center", valign: "middle", isTextBox: true, margin: 0,

@@ -2,7 +2,7 @@
 
 Deep Patel · CS4762 Machine Learning for Functional Genomics
 
-**5 logical slides · 17 physical build slides · 485 spoken words (~3:14 at 150 wpm, ~3:02 at 160).** The budget is 1 + 2N minutes for N = 1 student, so 3:00.
+**5 logical slides · 17 physical build slides · 486 spoken words (~3:14 at 150 wpm, ~3:02 at 160).** The budget is 1 + 2N minutes for N = 1 student, so 3:00.
 
 Each physical slide adds one element and carries only its own line in the presenter notes, so what you read while recording is the words for what is on screen. Advance with the right arrow; every advance is a build, never a new topic.
 
@@ -12,7 +12,7 @@ This file is generated from the deck's own notes. Edit narration in `video/build
 
 ## Cover — *Structure vs. leakage in variant effect prediction*
 
-Hi, I'm Deep Patel. My question is a simple one: how much of the accuracy we report in variant effect prediction survives a split that doesn't leak?
+Hi, I'm Deep Patel. My question is simple: how much of the accuracy we report in variant effect prediction survives a split that doesn't leak?
 
 [~9 s]
 
@@ -20,7 +20,7 @@ Hi, I'm Deep Patel. My question is a simple one: how much of the accuracy we rep
 
 ### Build 1/3 — *the uncertainty gap*
 
-Here is why we care. Most missense variants have no interpretation — in BRCA1, eighty-nine percent just sit in ClinVar marked uncertain. Prediction is how that gap closes.
+Here is why we care. Most missense variants have no interpretation — in BRCA1, eighty-nine percent sit in ClinVar marked uncertain. Prediction is how that gap closes.
 
 [~10 s]
 
@@ -40,7 +40,7 @@ Mostly organismal fitness and enzyme activity.
 
 ### Build 1/4 — *Random*
 
-Now the problem. Here you can see one real assay — the outlined cells are the test set. Under ProteinGym's random fold, which PreMode also uses within a gene, every test variant has a sibling at the same residue in training.
+Now the problem. Here you can see one real assay; the outlined cells are the test set. Under ProteinGym's random fold, which PreMode also uses within a gene, every test variant has a sibling at the same residue in training.
 
 [~16 s]
 
@@ -58,7 +58,7 @@ Hold out one contiguous stretch instead, and spatial leakage finally comes down 
 
 ### Build 4/4 — *Whole protein*
 
-Hold out the whole protein and both go to zero. But these are one assay, so I ran a controlled version — training and test sets fixed, the model just sitting at the test positions. Worth 0.184 Spearman, on ninety-four of ninety-five.
+Hold out the whole protein and both go to zero. But these are one assay, so I ran a controlled version — training and test sets fixed, the model sitting at the test positions. Worth 0.184 Spearman, on ninety-four of ninety-five.
 
 [~17 s. The strongest number in the talk]
 
@@ -112,15 +112,15 @@ And contiguous, plus 0.026. Nothing about the protein changed — only the model
 
 ### Build 1/2 — *across whole proteins*
 
-All of that was interpolation — positions held out of a protein the model already knows. For real transfer I hold out whole homology groups, and there the graph is worth seven thousandths, nineteen less than within a protein.
+All of that was interpolation — positions held out of a protein the model already knows. For transfer I hold out whole homology groups, and there the graph is worth seven thousandths, nineteen less than within a protein.
 
 [~14 s]
 
 ### Build 2/2 — *why it shrinks is still open, and the close*
 
-Why it shrinks I honestly cannot tell you — twelve assays, every interval too wide to decide. It is also single-seed: the shift is about twice the run-to-run noise. What does hold up is the measurement — the same network, worth less the moment the protein is new. Thank you.
+Why it shrinks I cannot tell you — twelve assays, every interval too wide to decide, and this transfer number is one seed. The within-assay shift does replicate: three seeds put it at ten times the training noise. What holds up is the measurement — the same network, worth less when the protein is new. Thank you.
 
-[~18 s]
+[~19 s]
 
 ---
 
@@ -177,7 +177,7 @@ leaderboards is 0.10 — fifty-four places of movement across thirteen methods."
 | Δ +0.003 / +0.022 / +0.026, win rates, paired CIs | `derived/results/results_esm_{graph,noedge}_fullCV.json` |
 | one-hot 0.602 (7th of 13) → 0.019 | `derived/figures/leaderboard.csv`, `balanced_mean` |
 | LOGO at 95 assays +0.007, cluster CI [−0.002, +0.016] | `scripts/16_logo_power.py` over `results_esm_{graph,noedge}_full.json` |
-| single-seed shift is ~2x run-to-run noise | `scripts/16_logo_power.py`, section 5 |
+| within-assay shift is ~10x run-to-run noise (3 seeds, 95 assays, modulo) | `scripts/16_logo_power.py`, section 5 |
 | 100x cheaper = this design vs my own per-variant prototype | `report/report.tex` S2.2, 9 s/step measurement |
 | within-assay minus LOGO +0.019, p = 2e-4 | `scripts/16_logo_power.py`, paired difference of differences |
 | 12-assay arms +0.002 / −0.018 / −0.009 and their CIs | `scripts/16_logo_power.py` over `derived/results/*_subset*.json` |
