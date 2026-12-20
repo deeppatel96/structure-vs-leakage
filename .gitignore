@@ -6,8 +6,12 @@ data/
 derived/embeddings/
 # 14 MB of contact graphs; regenerate with 04_build_graphs.py
 derived/graphs/
-# run logs: machine-specific paths and timings
-derived/logs/
+# run logs: machine-specific paths and timings. Negation needs the glob form:
+# git cannot re-include a file whose parent directory is itself excluded.
+derived/logs/*
+# ...except this one. scripts/20_fig_leakage_report.py parses it to build the
+# report's Figure 2, so a fresh clone could not rebuild the figure without it.
+!derived/logs/K1_leakage_seqsep.log
 
 # Kept deliberately: derived/results/ (the paper's evidence, 124 KB) and
 # derived/figures*/ -- a reader can rebuild every figure without re-running
@@ -39,3 +43,7 @@ __pycache__/
 
 # pdflatex pass logs (contain absolute local paths)
 report/pass*.txt
+
+# Last word, because the generic *.log rule above would otherwise re-catch it:
+# report Figure 2 is parsed from this file by scripts/20_fig_leakage_report.py.
+!derived/logs/K1_leakage_seqsep.log

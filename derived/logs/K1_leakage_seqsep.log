@@ -1,0 +1,49 @@
+Neighbour leakage with sequence-local contacts removed
+95 assays. |i-j| <= k contacts deleted before asking whether a
+held-out residue still has a trained-on neighbour within 8 A.
+
+                               random     modulo contiguous  mean degree
+k = 0  (published)              1.000      1.000      0.590         9.76
+k = 2                           0.919      0.916      0.579         5.42
+k = 4                           0.745      0.702      0.552         3.50
+k = 8                           0.682      0.660      0.540         3.01
+
+same-position leakage (unaffected by k): random 0.998  modulo 0.000  contiguous 0.000
+
+Read: if modulo stays near 1.0 once the backbone is gone, the
+report's claim survives and is stronger for having been tested.
+At k = 4 modulo is 0.702.
+
+
+Spread of measured scores inside each test fold
+95 assays. within-fold s.d. / whole-assay s.d., 1.0 = as varied
+as the assay overall, lower = a narrower range to rank.
+
+   random               0.999
+   modulo               0.995
+   contiguous           0.954
+
+   modulo - contiguous = +0.042
+
+   If this is near zero, restricted range does not explain the
+   0.120 drop and leakage (or genuine difficulty) must. If it is
+   clearly positive, part of that drop is mechanical and the
+   report must stop attributing all 0.291 to leakage.
+
+
+ESM-2 embedding similarity vs sequence separation
+40 proteins, cosine between per-residue embeddings.
+
+   |i-j| = 1    0.656   (+0.167 over the far-apart floor)
+   |i-j| = 2    0.620   (+0.130 over the far-apart floor)
+   |i-j| = 4    0.603   (+0.113 over the far-apart floor)
+   |i-j| = 8    0.548   (+0.058 over the far-apart floor)
+   |i-j| = 16   0.515   (+0.026 over the far-apart floor)
+   |i-j| = 32   0.502   (+0.013 over the far-apart floor)
+   |i-j| = 64   0.485   (-0.004 over the far-apart floor)
+   |i-j| > 64  0.490   floor
+
+   Adjacent residues are measurably more alike than distant ones,
+   decaying to the floor by roughly 32 positions. A structure-free
+   model therefore gains from modulo over contiguous without any
+   graph: modulo always leaves both sequence flanks in training.
